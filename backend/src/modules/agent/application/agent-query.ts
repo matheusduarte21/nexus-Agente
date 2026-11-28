@@ -2,44 +2,40 @@ import type { CustomerIdentity } from '../../auth';
 import type { OrderView } from '../../orders';
 
 import type {
-    KnowledgeCitation,
-    KnowledgeSearchResponse,
+  KnowledgeCitation,
+  KnowledgeSearchResponse,
 } from '../../knowledge';
 import type {
-    CancellationOutcome,
-    PendingConfirmation,
+  CancellationOutcome,
+  PendingConfirmation,
 } from '../../cancellation';
 export const AGENT_QUERY = Symbol('AGENT_QUERY');
 
 export interface AgentContext {
-    readonly sessionId: string;
-    readonly correlationId: string;
-    readonly lastOrderId: string | null;
+  readonly sessionId: string;
+  readonly correlationId: string;
+  readonly lastOrderId: string | null;
 }
 
 export type AgentResult =
-    | {
-        readonly kind: 'order';
-        readonly order: OrderView;
+  | {
+      readonly kind: 'order';
+      readonly order: OrderView;
     }
-    | {
-        readonly kind: 'knowledge';
-        readonly knowledge: KnowledgeSearchResponse;
+  | {
+      readonly kind: 'knowledge';
+      readonly knowledge: KnowledgeSearchResponse;
     }
-    | {
-        readonly kind:
-        | 'no_tool'
-        | 'not_found'
-        | 'invalid_tool'
-        | 'unavailable';
+  | {
+      readonly kind: 'no_tool' | 'not_found' | 'invalid_tool' | 'unavailable';
     }
-    | {
-        readonly kind: 'cancellation';
-        readonly cancellation: CancellationOutcome;
-    }
+  | {
+      readonly kind: 'cancellation';
+      readonly cancellation: CancellationOutcome;
+    };
 
 export interface AgentReply {
-    readonly status:
+  readonly status:
     | 'answered'
     | 'no_evidence'
     | 'not_found'
@@ -55,16 +51,16 @@ export interface AgentReply {
     | 'cancellation_conflict'
     | 'cancellation_failed';
 
-    readonly answer: string;
+  readonly answer: string;
 
-    readonly sources: readonly KnowledgeCitation[];
+  readonly sources: readonly KnowledgeCitation[];
 
-    readonly confirmation?: PendingConfirmation;
+  readonly confirmation?: PendingConfirmation;
 }
 
 export interface AgentRun {
-    readonly result: AgentResult;
-    readonly reply: AgentReply;
+  readonly result: AgentResult;
+  readonly reply: AgentReply;
 }
 export interface AgentQuery {
   execute(

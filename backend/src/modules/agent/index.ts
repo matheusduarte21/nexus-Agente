@@ -1,8 +1,6 @@
 export { AgentModule } from './agent.module';
 
-export {
-  AGENT_QUERY,
-} from './application/agent-query';
+export { AGENT_QUERY } from './application/agent-query';
 
 export type {
   AgentQuery,
@@ -12,6 +10,5 @@ export type {
   AgentContext,
 } from './application/agent-query';
 
-export {
-  cancellationReply,
-} from './application/cancellation-reply';
+export { cancellationReply } from './application/cancellation-reply';
+export { knowledgeAnswerSchema } from '../agent/infrastructure/llm/knowledge-answer.schema';

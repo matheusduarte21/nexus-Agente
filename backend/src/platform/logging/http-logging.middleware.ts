@@ -1,4 +1,3 @@
-
 import { randomUUID } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 
@@ -8,72 +7,63 @@ import { PinoLogger } from 'nestjs-pino';
 export const CORRELATION_HEADER = 'x-correlation-id';
 
 export function createHttpLoggingMiddleware(): RequestHandler {
-    return (request, response, next): void => {
-        const correlationId = randomUUID();
-        const startedAt = performance.now();
+  return (request, response, next): void => {
+    const correlationId = randomUUID();
+    const startedAt = performance.now();
 
-        request.id = correlationId;
+    request.id = correlationId;
 
-        response.setHeader(
-            CORRELATION_HEADER,
-            correlationId,
-        );
+    response.setHeader(CORRELATION_HEADER, correlationId);
 
-        const logger = PinoLogger.root.child({
-            correlationId,
-            component: 'http',
-        });
+    const logger = PinoLogger.root.child({
+      correlationId,
+      component: 'http',
+    });
 
-        let logged = false;
+    let logged = false;
 
-        const logCompletion = (): void => {
-            if (logged) {
-                return;
-            }
+    const logCompletion = (): void => {
+      if (logged) {
+        return;
+      }
 
-            logged = true;
+      logged = true;
 
-            const completed = response.writableFinished;
+      const completed = response.writableFinished;
 
-            const durationMs = Number(
-                (performance.now() - startedAt).toFixed(2),
-            );
+      const durationMs = Number((performance.now() - startedAt).toFixed(2));
 
-            const event = {
-                event: completed
-                    ? 'http.request.completed'
-                    : 'http.request.aborted',
+      const event = {
+        event: completed ? 'http.request.completed' : 'http.request.aborted',
 
-                method: request.method,
+        method: request.method,
 
-                statusCode: completed
-                    ? response.statusCode
-                    : null,
+        statusCode: completed ? response.statusCode : null,
 
-                durationMs,
-            };
+        durationMs,
+      };
 
-            if (!completed) {
-                logger.warn(event, 'HTTP request aborted');
-                return;
-            }
+      if (!completed) {
+        logger.warn(event, 'HTTP request aborted');
+        return;
+      }
 
-            if (response.statusCode >= 500) {
-                logger.error(event, 'HTTP request failed');
-                return;
-            }
+      if (response.statusCode >= 500) {
+        logger.error(event, 'HTTP request failed');
+        return;
+      }
 
-            if (response.statusCode >= 400) {
-                logger.warn(event, 'HTTP request rejected');
-                return;
-            }
+      if (response.statusCode >= 400) {
+        logger.warn(event, 'HTTP request rejected');
+        return;
+      }
 
-            logger.info(event, 'HTTP request completed');
-        };
-
-        response.once('finish', logCompletion);
-        response.once('close', logCompletion);
-
-        next();
+      logger.info(event, 'HTTP request completed');
     };
+
+    response.once('finish', logCompletion);
+    response.once('close', logCompletion);
+
+    next();
+  };
 }

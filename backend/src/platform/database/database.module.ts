@@ -1,4 +1,3 @@
-
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 
@@ -6,18 +5,12 @@ import { DatabaseService } from '../database/database.service';
 import { DatabaseHealthController } from './database-health.controller';
 
 @Module({
-    imports: [ConfigModule],
+  imports: [ConfigModule],
 
-    controllers: [
-        DatabaseHealthController,
-    ],
+  controllers: [DatabaseHealthController],
 
-    providers: [
-        DatabaseService,
-    ],
+  providers: [DatabaseService],
 
-    exports: [
-        DatabaseService,
-    ],
+  exports: [DatabaseService],
 })
-export class DatabaseModule { }
+export class DatabaseModule {}

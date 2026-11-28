@@ -1,17 +1,11 @@
-export const EMBEDDING_PROVIDER = Symbol(
-    'EMBEDDING_PROVIDER',
-);
+export const EMBEDDING_PROVIDER = Symbol('EMBEDDING_PROVIDER');
 
 export interface EmbeddingProvider {
-    readonly model: string;
+  readonly model: string;
 
-    readonly dimensions: number;
+  readonly dimensions: number;
 
-    embedDocuments(
-        texts: string[],
-    ): Promise<number[][]>;
+  embedDocuments(texts: string[]): Promise<number[][]>;
 
-    embedQuery(
-        text: string,
-    ): Promise<number[]>;
+  embedQuery(text: string): Promise<number[]>;
 }

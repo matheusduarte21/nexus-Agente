@@ -1,69 +1,58 @@
-
 import type { NestExpressApplication } from '@nestjs/platform-express';
 
 import helmet from 'helmet';
 
 import {
-    CORRELATION_HEADER,
-    createHttpLoggingMiddleware,
+  CORRELATION_HEADER,
+  createHttpLoggingMiddleware,
 } from '../logging/http-logging.middleware';
 
 import {
-    createIpRateLimitMiddleware,
-    IP_REQUEST_LIMIT,
+  createIpRateLimitMiddleware,
+  IP_REQUEST_LIMIT,
 } from './security/ip-rate-limit.middleware';
 
 export function configureHttp(
-    app: NestExpressApplication,
-    corsOrigin?: string,
-    ipLimit = IP_REQUEST_LIMIT,
+  app: NestExpressApplication,
+  corsOrigin?: string,
+  ipLimit = IP_REQUEST_LIMIT,
 ): void {
-    app.use(createHttpLoggingMiddleware());
+  app.use(createHttpLoggingMiddleware());
 
-    app.use(helmet());
+  app.use(helmet());
 
-    app.disable('x-powered-by');
+  app.disable('x-powered-by');
 
-    app.set('trust proxy', false);
+  app.set('trust proxy', false);
 
-    if (corsOrigin) {
-        app.enableCors({
-            origin: corsOrigin,
+  if (corsOrigin) {
+    app.enableCors({
+      origin: corsOrigin,
 
-            methods: [
-                'GET',
-                'POST',
-                'OPTIONS',
-            ],
+      methods: ['GET', 'POST', 'OPTIONS'],
 
-            allowedHeaders: [
-                'Content-Type',
-                'Authorization',
-                'Accept',
-            ],
+      allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
 
-            exposedHeaders: [
-                CORRELATION_HEADER,
-                'Retry-After',
-                'RateLimit',
-                'RateLimit-Policy',
-                'X-RateLimit-Limit',
-                'X-RateLimit-Remaining',
-                'X-RateLimit-Reset',
-            ],
+      exposedHeaders: [
+        CORRELATION_HEADER,
+        'Retry-After',
+        'RateLimit',
+        'RateLimit-Policy',
+        'X-RateLimit-Limit',
+        'X-RateLimit-Remaining',
+        'X-RateLimit-Reset',
+      ],
 
-            credentials: false,
+      credentials: false,
 
-            maxAge: 600,
-        });
-    }
-
-    app.use(
-        createIpRateLimitMiddleware(ipLimit),
-    );
-
-    app.useBodyParser('json', {
-        limit: '32kb',
-        inflate: false,
+      maxAge: 600,
     });
+  }
+
+  app.use(createIpRateLimitMiddleware(ipLimit));
+
+  app.useBodyParser('json', {
+    limit: '32kb',
+    inflate: false,
+  });
 }

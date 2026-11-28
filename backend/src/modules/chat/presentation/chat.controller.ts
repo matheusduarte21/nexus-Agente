@@ -1,4 +1,3 @@
-
 import { randomUUID } from 'node:crypto';
 
 import {
@@ -15,45 +14,25 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 
-import type {
-  Request,
-  Response,
-} from 'express';
+import type { Request, Response } from 'express';
 
-
-import {
-  CurrentUser,
-  type CustomerIdentity,
-} from '../../auth';
+import { CurrentUser, type CustomerIdentity } from '../../auth';
 
 import type { AgentReply } from '../../agent';
 
-import {
-  ZodValidationPipe,
-} from '../../../platform/http/validation/zod-validation.pipe';
+import { ZodValidationPipe } from '../../../platform/http/validation/zod-validation.pipe';
 
-import {
-  withChatTelemetry,
-} from '../../../platform/observability/telemetry';
+import { withChatTelemetry } from '../../../platform/observability/telemetry';
 
-import type {
-  ProgressListener,
-} from '../../../platform/observability/telemetry';
+import type { ProgressListener } from '../../../platform/observability/telemetry';
 
+import { chatRequestSchema } from './schemas/chat-request.schema';
 
-import {
-  chatRequestSchema,
-} from './schemas/chat-request.schema';
+import type { ChatRequest } from './schemas/chat-request.schema';
 
-import type {
-  ChatRequest,
-} from './schemas/chat-request.schema';
-
-import {
-  SseWriter,
-} from './streaming/sse-writer';
+import { SseWriter } from './streaming/sse-writer';
 import { ChatBusyError, ChatService } from '../application/ports/chat.service';
-import { ChatRateLimited } from 'src/modules/auth/auth.module';
+import { ChatRateLimited } from '../../auth';
 
 type ChatResponse = AgentReply & {
   readonly sessionId: string;
@@ -61,9 +40,7 @@ type ChatResponse = AgentReply & {
 
 @Controller('chat')
 export class ChatController {
-  constructor(
-    private readonly service: ChatService,
-  ) { }
+  constructor(private readonly service: ChatService) {}
 
   @Post()
   @HttpCode(HttpStatus.OK)
@@ -73,9 +50,7 @@ export class ChatController {
     @CurrentUser()
     customer: CustomerIdentity,
 
-    @Body(
-      new ZodValidationPipe(chatRequestSchema),
-    )
+    @Body(new ZodValidationPipe(chatRequestSchema))
     body: ChatRequest,
 
     @Req()
@@ -83,11 +58,7 @@ export class ChatController {
   ): Promise<ChatResponse> {
     this.validateIdentity(customer, body);
 
-    return this.runChat(
-      customer,
-      body,
-      this.getCorrelationId(request),
-    );
+    return this.runChat(customer, body, this.getCorrelationId(request));
   }
 
   @Post('stream')
@@ -97,9 +68,7 @@ export class ChatController {
     @CurrentUser()
     customer: CustomerIdentity,
 
-    @Body(
-      new ZodValidationPipe(chatRequestSchema),
-    )
+    @Body(new ZodValidationPipe(chatRequestSchema))
     body: ChatRequest,
 
     @Req()
@@ -111,8 +80,7 @@ export class ChatController {
     // Validate before opening the SSE connection.
     this.validateIdentity(customer, body);
 
-    const correlationId =
-      this.getCorrelationId(request);
+    const correlationId = this.getCorrelationId(request);
 
     const writer = new SseWriter(response);
 
@@ -123,10 +91,7 @@ export class ChatController {
       correlationId,
     });
 
-    const heartbeat = setInterval(
-      () => writer.heartbeat(),
-      10_000,
-    );
+    const heartbeat = setInterval(() => writer.heartbeat(), 10_000);
 
     const deadline = setTimeout(() => {
       writer.send('error', {
@@ -151,30 +116,20 @@ export class ChatController {
         customer,
         body,
         correlationId,
-        (event, data) =>
-          writer.send(event, data),
+        (event, data) => writer.send(event, data),
       );
 
       if (writer.isClosed()) {
         return;
       }
 
-      // Only stream the final validated answer.
-      const characters = Array.from(
-        result.answer,
-      );
+      const characters = Array.from(result.answer);
 
       const chunkSize = 120;
 
-      for (
-        let offset = 0;
-        offset < characters.length;
-        offset += chunkSize
-      ) {
+      for (let offset = 0; offset < characters.length; offset += chunkSize) {
         writer.send('response.delta', {
-          text: characters
-            .slice(offset, offset + chunkSize)
-            .join(''),
+          text: characters.slice(offset, offset + chunkSize).join(''),
         });
       }
 
@@ -182,10 +137,7 @@ export class ChatController {
         sources: result.sources,
       });
 
-      writer.send(
-        'response.completed',
-        result,
-      );
+      writer.send('response.completed', result);
     } catch (error: unknown) {
       writer.send('error', {
         code:
@@ -203,10 +155,7 @@ export class ChatController {
     } finally {
       cleanup();
 
-      response.removeListener(
-        'close',
-        cleanup,
-      );
+      response.removeListener('close', cleanup);
 
       writer.end();
     }
@@ -222,14 +171,13 @@ export class ChatController {
       correlationId,
       async () => {
         try {
-          const reply =
-            await this.service.execute(
-              customer,
-              body.sessionId,
-              body.message,
-              correlationId,
-              body.confirmation,
-            );
+          const reply = await this.service.execute(
+            customer,
+            body.sessionId,
+            body.message,
+            correlationId,
+            body.confirmation,
+          );
 
           if (reply.status === 'unavailable') {
             throw new ServiceUnavailableException();
@@ -243,9 +191,8 @@ export class ChatController {
 
             ...(reply.confirmation
               ? {
-                confirmation:
-                  reply.confirmation,
-              }
+                  confirmation: reply.confirmation,
+                }
               : {}),
           };
         } catch (error: unknown) {
@@ -264,19 +211,12 @@ export class ChatController {
     customer: CustomerIdentity,
     body: ChatRequest,
   ): void {
-    if (
-      body.userId !== undefined &&
-      body.userId !== customer.customerId
-    ) {
+    if (body.userId !== undefined && body.userId !== customer.customerId) {
       throw new ForbiddenException();
     }
   }
 
-  private getCorrelationId(
-    request: Request,
-  ): string {
-    return typeof request.id === 'string'
-      ? request.id
-      : randomUUID();
+  private getCorrelationId(request: Request): string {
+    return typeof request.id === 'string' ? request.id : randomUUID();
   }
 }

@@ -1,4 +1,3 @@
-
 export interface CustomerIdentity {
-    readonly customerId: string;
+  readonly customerId: string;
 }

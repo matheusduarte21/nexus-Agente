@@ -1,4 +1,3 @@
-
 export * from './knowledge-documents.schema';
 
 export * from './knowledge-chunks.schema';
