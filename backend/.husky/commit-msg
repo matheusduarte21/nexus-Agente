@@ -1,3 +1,5 @@
-cd backend
+message_file="$(realpath "$1")" || exit 1
 
-npm exec --no -- commitlint --edit "../$1"
+cd backend || exit 1
+
+npm exec --no -- commitlint --edit "$message_file"
