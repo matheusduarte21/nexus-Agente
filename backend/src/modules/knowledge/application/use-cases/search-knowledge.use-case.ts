@@ -1,4 +1,10 @@
 import { MOCK_EMBEDDING_MODEL } from '../../../../shared/embedding.constants';
+import {
+  MAX_CONTEXT_LENGTH,
+  MAX_EVIDENCE,
+  MAX_QUERY_LENGTH,
+  SEARCH_LIMIT,
+} from '../const/queryConst';
 import { InvalidKnowledgeQueryError } from '../errors/invalid.knowledge-query.error';
 
 import type {
@@ -11,11 +17,6 @@ import type { EmbeddingProvider } from '../ports/embedding-provider.port';
 import { KnowledgeSearchRepository } from '../ports/nowledge-search.port';
 
 import { reciprocalRankFusion } from '../services/reciprocal-rank-fusion';
-
-const SEARCH_LIMIT = 20;
-const MAX_EVIDENCE = 5;
-const MAX_QUERY_LENGTH = 2000;
-const MAX_CONTEXT_LENGTH = 8000;
 
 export class SearchKnowledgeUseCase implements KnowledgeQuery {
   constructor(
