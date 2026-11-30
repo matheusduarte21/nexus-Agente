@@ -7,7 +7,11 @@ import type { AgentContext, AgentResult } from '../../application/agent-query';
 
 import type { ToolSelection } from '../../application/ports/agent-model.port';
 
-import { getOrderSchema, searchKnowledgeSchema } from './tool-definitions';
+import {
+  getOrderSchema,
+  respondWithoutActionSchema,
+  searchKnowledgeSchema,
+} from './tool-definitions';
 export class AgentTools {
   constructor(
     private readonly orderQuery: OrderQuery,
@@ -49,6 +53,19 @@ export class AgentTools {
           return {
             kind: 'order',
             order,
+          };
+        }
+
+        case 'respond_without_action': {
+          const args = respondWithoutActionSchema.safeParse(selection.args);
+
+          if (!args.success) {
+            return { kind: 'invalid_tool' };
+          }
+
+          return {
+            kind: 'no_action',
+            reason: args.data.reason,
           };
         }
 

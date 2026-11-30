@@ -6,10 +6,8 @@ import type { AgentGraphState } from './agent.state';
 
 import { AgentTools } from '../tools/agent-tools';
 
-import {
-  composeAgentReply
-} from '../response/compose-agent-reply';
-import { CustomerIdentity } from 'src/modules/auth';
+import { composeAgentReply } from '../response/compose-agent-reply';
+import { CustomerIdentity } from '../../../auth';
 import type {
   AgentQuery,
   AgentRun,

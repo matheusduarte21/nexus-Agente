@@ -5,7 +5,12 @@ import type { AgentModel } from '../../application/ports/agent-model.port';
 import { cancellationReply } from '../../application/cancellation-reply';
 
 import { knowledgeAnswerSchema } from '../llm/knowledge-answer.schema';
-import { NO_EVIDENCE_REPLY, staticReply, UNAVAILABLE_REPLY } from '../const/compose-const.reply';
+import {
+  NO_EVIDENCE_REPLY,
+  staticReply,
+  UNAVAILABLE_REPLY,
+} from '../const/compose-const.reply';
+import { NO_ACTION_REPLIES } from '../const/no-action.reply';
 
 const orderStatuses = new Map([
   ['delayed', 'atrasado'],
@@ -43,6 +48,13 @@ export async function composeAgentReply(
         sources: [],
       };
     }
+
+    case 'no_action':
+      return {
+        status: 'needs_input',
+        answer: NO_ACTION_REPLIES[result.reason],
+        sources: [],
+      };
 
     case 'cancellation':
       return cancellationReply(result.cancellation);

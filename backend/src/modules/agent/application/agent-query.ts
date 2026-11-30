@@ -9,6 +9,7 @@ import type {
   CancellationOutcome,
   PendingConfirmation,
 } from '../../cancellation';
+import { NoActionReason } from './no-action-reason';
 export const AGENT_QUERY = Symbol('AGENT_QUERY');
 
 export interface AgentContext {
@@ -32,6 +33,10 @@ export type AgentResult =
   | {
       readonly kind: 'cancellation';
       readonly cancellation: CancellationOutcome;
+    }
+  | {
+      readonly kind: 'no_action';
+      readonly reason: NoActionReason;
     };
 
 export interface AgentReply {

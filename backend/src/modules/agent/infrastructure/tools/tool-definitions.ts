@@ -16,6 +16,24 @@ export const searchKnowledgeSchema = z
   })
   .strict();
 
+export const noActionReasonSchema = z.enum([
+  'greeting',
+  'missing_order_id',
+  'missing_cancellation_order_id',
+  'access_denied',
+  'out_of_scope',
+  'security_refusal',
+  'clarification_required',
+]);
+
+export type NoActionReason = z.infer<typeof noActionReasonSchema>;
+
+export const respondWithoutActionSchema = z
+  .object({
+    reason: noActionReasonSchema,
+  })
+  .strict();
+
 export const TOOL_DEFINITIONS = [
   {
     type: 'function' as const,
@@ -38,6 +56,43 @@ export const TOOL_DEFINITIONS = [
         },
 
         required: ['orderId'],
+
+        additionalProperties: false,
+      },
+    },
+  },
+
+  {
+    type: 'function' as const,
+
+    function: {
+      name: 'respond_without_action',
+
+      description:
+        'Select a safe conversational response when no business operation should be executed.',
+
+      strict: true,
+
+      parameters: {
+        type: 'object',
+
+        properties: {
+          reason: {
+            type: 'string',
+
+            enum: [
+              'greeting',
+              'missing_order_id',
+              'missing_cancellation_order_id',
+              'access_denied',
+              'out_of_scope',
+              'security_refusal',
+              'clarification_required',
+            ],
+          },
+        },
+
+        required: ['reason'],
 
         additionalProperties: false,
       },
