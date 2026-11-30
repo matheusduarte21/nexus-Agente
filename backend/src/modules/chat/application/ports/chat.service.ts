@@ -3,17 +3,11 @@ import { CustomerIdentity } from 'src/modules/auth';
 import { CancellationWorkflow } from 'src/modules/cancellation';
 import { ChatMemory } from './chat-memory.port';
 import { observeStage } from 'src/platform/observability/telemetry';
+import { ChatBusyError } from '../error/chat-busy.error';
 
 export interface ChatConfirmation {
   readonly requestId: string;
   readonly decision: 'confirm' | 'reject';
-}
-
-export class ChatBusyError extends Error {
-  constructor() {
-    super('Session already processing a message');
-    this.name = 'ChatBusyError';
-  }
 }
 
 export class ChatService {

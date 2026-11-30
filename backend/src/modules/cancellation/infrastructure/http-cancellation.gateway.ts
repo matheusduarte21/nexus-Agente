@@ -33,7 +33,6 @@ export class HttpCancellationGateway implements CancellationGateway {
       redirect: 'error',
     });
 
-    // The mock API confirms acceptance with HTTP 202.
     await response.body?.cancel();
 
     if (response.status !== 202) {
