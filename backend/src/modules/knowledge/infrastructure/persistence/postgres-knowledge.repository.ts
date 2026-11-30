@@ -10,7 +10,7 @@ import {
 import type { KnowledgeSearchResult } from '../../domain/knowledge-search-result';
 
 import { isValidEmbedding } from '../embeddings/embedding-validation';
-import { KnowledgeSearchRepository } from '../../application/ports/nowledge-search.port';
+import { KnowledgeSearchRepository } from '../../application/ports/knowledge-search.port';
 
 const searchFields = {
   chunkId: knowledgeChunks.id,

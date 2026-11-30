@@ -14,7 +14,7 @@ import type {
 } from '../knowledge-query';
 
 import type { EmbeddingProvider } from '../ports/embedding-provider.port';
-import { KnowledgeSearchRepository } from '../ports/nowledge-search.port';
+import { KnowledgeSearchRepository } from '../ports/knowledge-search.port';
 
 import { reciprocalRankFusion } from '../services/reciprocal-rank-fusion';
 

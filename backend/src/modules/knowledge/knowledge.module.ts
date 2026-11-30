@@ -26,7 +26,7 @@ import { PostgresKnowledgeRepository } from './infrastructure/persistence/postgr
 import {
   KNOWLEDGE_SEARCH_REPOSITORY,
   KnowledgeSearchRepository,
-} from './application/ports/nowledge-search.port';
+} from './application/ports/knowledge-search.port';
 
 @Module({
   imports: [ConfigModule, DatabaseModule],

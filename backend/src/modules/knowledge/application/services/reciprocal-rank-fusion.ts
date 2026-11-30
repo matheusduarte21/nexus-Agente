@@ -1,6 +1,5 @@
 import type { KnowledgeSearchResult } from '../../domain/knowledge-search-result';
-
-const RRF_K = 60;
+import { RRF_K } from '../const/Rfk-const';
 
 export interface RankedChunk {
   readonly chunk: KnowledgeSearchResult;
