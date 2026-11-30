@@ -5,6 +5,7 @@ import type { AgentModel } from '../../application/ports/agent-model.port';
 import { cancellationReply } from '../../application/cancellation-reply';
 
 import { knowledgeAnswerSchema } from '../llm/knowledge-answer.schema';
+import { NO_EVIDENCE_REPLY, staticReply, UNAVAILABLE_REPLY } from '../const/compose-const.reply';
 
 const orderStatuses = new Map([
   ['delayed', 'atrasado'],
@@ -13,20 +14,6 @@ const orderStatuses = new Map([
   ['processing', 'em processamento'],
   ['cancelled', 'cancelado'],
 ]);
-
-export const UNAVAILABLE_REPLY: AgentReply = {
-  status: 'unavailable',
-  answer:
-    'Não consegui consultar as informações neste momento. Tente novamente mais tarde.',
-  sources: [],
-};
-
-export const NO_EVIDENCE_REPLY: AgentReply = {
-  status: 'no_evidence',
-  answer:
-    'Não encontrei informações suficientes na base de conhecimento para responder à sua pergunta.',
-  sources: [],
-};
 
 export async function composeAgentReply(
   model: AgentModel,
@@ -128,34 +115,13 @@ export async function composeAgentReply(
     }
 
     case 'not_found':
-      return {
-        status: 'not_found',
-
-        answer:
-          'Não localizei esse pedido entre os recursos disponíveis para sua conta. Verifique o número informado.',
-
-        sources: [],
-      };
+      return staticReply('not_found');
 
     case 'no_tool':
-      return {
-        status: 'needs_input',
-
-        answer:
-          'Olá! Posso ajudar com pedidos, entregas e políticas de devolução ou cancelamento. Como posso ajudar?',
-
-        sources: [],
-      };
+      return staticReply('needs_input');
 
     case 'invalid_tool':
-      return {
-        status: 'invalid_tool',
-
-        answer:
-          'Não consegui interpretar sua solicitação. Por favor, reformule a pergunta.',
-
-        sources: [],
-      };
+      return staticReply('invalid_tool');
 
     case 'unavailable':
       return UNAVAILABLE_REPLY;
