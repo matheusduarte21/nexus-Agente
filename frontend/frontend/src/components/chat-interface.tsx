@@ -254,35 +254,36 @@ export function ChatInterface({
     }
 
     return (
-        <div className="flex h-dvh overflow-hidden">
-            <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-800 bg-slate-900 p-5 md:flex">
-                <div className="mb-8 flex items-center gap-3">
-                    <div className="rounded-xl bg-blue-600 p-2.5">
+        <div className="flex h-dvh overflow-hidden bg-[#09090b]">
+            <aside className="hidden w-[280px] shrink-0 flex-col border-r border-white/[0.08] bg-zinc-950/80 p-5 md:flex">
+                <div className="mb-8 flex items-center gap-3 px-1">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-400/20 bg-indigo-500/15 text-indigo-300">
                         <Bot size={24} />
                     </div>
 
                     <div>
-                        <h1 className="text-sm font-semibold">
+                        <h1 className="text-sm font-semibold tracking-tight text-zinc-100">
                             Nexus Commerce
                         </h1>
 
-                        <p className="text-xs text-slate-400">
-                            AI Assistant
+                        <p className="mt-0.5 text-xs text-zinc-500">
+                            Commerce AI
                         </p>
                     </div>
                 </div>
 
                 <button
+                    type="button"
                     onClick={newConversation}
                     disabled={loading || !!pending}
-                    className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700 py-3 text-sm hover:bg-slate-800"
+                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo-500 px-4 text-sm font-semibold text-white shadow-lg shadow-indigo-950/30 transition-all hover:bg-indigo-400 disabled:shadow-none"
                 >
                     <Plus size={18} />
                     Nova conversa
                 </button>
 
-                <div className="mt-8 space-y-2">
-                    <p className="mb-3 text-xs font-semibold tracking-wider text-slate-500">
+                <div className="mt-9 space-y-1">
+                    <p className="mb-3 px-2 text-[10px] font-semibold tracking-[0.16em] text-zinc-600">
                         ATENDIMENTO
                     </p>
 
@@ -290,11 +291,14 @@ export function ChatInterface({
                         ({ icon: Icon, title, message }) => (
                             <button
                                 key={title}
+                                type="button"
                                 onClick={() => void sendMessage(message)}
                                 disabled={loading || !!pending}
-                                className="flex w-full items-center gap-3 rounded-lg p-3 text-left text-sm text-slate-300 hover:bg-slate-800"
+                                className="group flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left text-sm text-zinc-400 transition-all hover:border-white/[0.06] hover:bg-white/[0.04] hover:text-zinc-100"
                             >
-                                <Icon size={18} />
+                                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-zinc-500 transition-colors group-hover:bg-indigo-500/10 group-hover:text-indigo-300">
+                                    <Icon size={16} />
+                                </span>
                                 {title}
                             </button>
                         ),
@@ -302,36 +306,45 @@ export function ChatInterface({
                 </div>
 
                 <div className="mt-auto space-y-4">
-                    <label className="flex items-center gap-2 text-sm text-slate-400">
-                        <Radio size={16} />
-
-                        Streaming SSE
-
-                        <input
-                            type="checkbox"
-                            checked={useStreaming}
-                            disabled={loading}
-                            onChange={(event) =>
-                                setUseStreaming(event.target.checked)
-                            }
-                            className="ml-auto accent-blue-600"
-                        />
+                    <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-white/[0.06] bg-zinc-900/70 px-3 py-3 text-sm text-zinc-400">
+                        <Radio size={16} className="text-zinc-500" />
+                        <span className="flex-1">Streaming SSE</span>
+                        <span className="relative inline-flex h-5 w-9 items-center">
+                            <input
+                                type="checkbox"
+                                checked={useStreaming}
+                                disabled={loading}
+                                onChange={(event) =>
+                                    setUseStreaming(event.target.checked)
+                                }
+                                className="peer sr-only"
+                            />
+                            <span className="absolute inset-0 rounded-full bg-zinc-700 transition-colors peer-checked:bg-indigo-500 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-indigo-400" />
+                            <span className="absolute left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4" />
+                        </span>
                     </label>
 
-                    <div className="border-t border-slate-800 pt-4">
-                        <p className="text-xs text-slate-500">
-                            Cliente autenticado
-                        </p>
-
-                        <p className="mt-1 break-all text-sm">
-                            {customer.customerId}
-                        </p>
+                    <div className="border-t border-white/[0.08] pt-4">
+                        <div className="flex items-center gap-3">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/[0.08] bg-zinc-900 text-xs font-semibold text-zinc-300">
+                                {customer.customerId.slice(0, 2).toUpperCase()}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                                <p className="text-xs text-zinc-500">
+                                    Cliente autenticado
+                                </p>
+                                <p className="mt-1 truncate font-mono text-xs text-zinc-300">
+                                    {customer.customerId}
+                                </p>
+                            </div>
+                        </div>
                     </div>
 
                     <button
+                        type="button"
                         onClick={onLogout}
                         disabled={loading}
-                        className="flex items-center gap-2 text-sm text-slate-400 hover:text-white"
+                        className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm text-zinc-500 transition-colors hover:bg-white/[0.04] hover:text-zinc-200"
                     >
                         <LogOut size={16} />
                         Sair
@@ -340,21 +353,21 @@ export function ChatInterface({
             </aside>
 
             <main className="flex min-w-0 flex-1 flex-col">
-                <header className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+                <header className="flex items-center justify-between border-b border-white/[0.08] bg-zinc-950/70 px-4 py-3.5 backdrop-blur-xl sm:px-7">
                     <div>
-                        <h2 className="font-semibold">
+                        <h2 className="text-sm font-semibold tracking-tight text-zinc-100 sm:text-base">
                             Assistente virtual
                         </h2>
 
-                        <p className="mt-1 text-xs text-slate-400">
+                        <p className="mt-1 font-mono text-[11px] text-zinc-500">
                             Sessão {sessionId.slice(0, 8)}
                         </p>
                     </div>
 
-                    <div className="flex items-center gap-4">
-                        <div className="flex items-center gap-2 text-xs text-slate-400">
+                    <div className="flex items-center gap-2 sm:gap-4">
+                        <div className="flex items-center gap-2 rounded-full border border-emerald-500/15 bg-emerald-500/[0.06] px-2.5 py-1.5 text-[11px] font-medium text-emerald-300 sm:px-3 sm:text-xs">
                             <ShieldCheck
-                                size={16}
+                                size={14}
                                 className="text-emerald-400"
                             />
                             Autenticado
@@ -362,63 +375,65 @@ export function ChatInterface({
 
                         <button
                             aria-label="Nova conversa"
+                            type="button"
                             onClick={newConversation}
                             disabled={loading || !!pending}
-                            className="md:hidden"
+                            className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.08] bg-zinc-900 text-zinc-300 transition-colors hover:bg-zinc-800 md:hidden"
                         >
                             <Plus size={20} />
                         </button>
 
                         <button
                             aria-label="Sair"
+                            type="button"
                             onClick={onLogout}
                             disabled={loading}
-                            className="md:hidden"
+                            className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.08] bg-zinc-900 text-zinc-300 transition-colors hover:bg-zinc-800 md:hidden"
                         >
                             <LogOut size={20} />
                         </button>
                     </div>
                 </header>
 
-                <section className="flex-1 overflow-y-auto px-4 py-6">
+                <section className="flex-1 overflow-y-auto px-4 py-6 sm:px-7 sm:py-8">
                     <div className="mx-auto max-w-3xl space-y-6">
                         {messages.length === 0 && (
-                            <div className="py-10 text-center">
-                                <div className="mx-auto mb-5 w-fit rounded-2xl bg-blue-600/15 p-5 text-blue-400">
+                            <div className="mx-auto max-w-2xl py-8 text-center sm:py-14">
+                                <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-indigo-400/15 bg-indigo-500/10 text-indigo-300 shadow-[0_0_60px_rgba(99,102,241,0.12)]">
                                     <Bot size={42} />
                                 </div>
 
-                                <h2 className="text-2xl font-semibold">
+                                <h2 className="text-2xl font-semibold tracking-tight text-zinc-100 sm:text-3xl">
                                     Como posso ajudar?
                                 </h2>
 
-                                <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-400">
+                                <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-zinc-500">
                                     Consulte seus pedidos, acompanhe
                                     entregas e tire dúvidas sobre as
                                     políticas da Nexus Commerce.
                                 </p>
 
-                                <div className="mt-8 grid grid-cols-1 gap-3 text-left sm:grid-cols-2">
+                                <div className="mt-9 grid grid-cols-1 gap-3 text-left sm:grid-cols-2">
                                     {suggestions.map(
                                         ({ icon: Icon, title, message }) => (
                                             <button
                                                 key={title}
+                                                type="button"
                                                 disabled={loading}
                                                 onClick={() =>
                                                     void sendMessage(message)
                                                 }
-                                                className="rounded-xl border border-slate-800 bg-slate-900 p-4 hover:border-blue-500"
+                                                className="group rounded-2xl border border-white/[0.08] bg-zinc-900/60 p-4 transition-all hover:border-indigo-400/30 hover:bg-zinc-900"
                                             >
-                                                <Icon
-                                                    size={22}
-                                                    className="mb-3 text-blue-400"
-                                                />
+                                                <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-300 transition-colors group-hover:bg-indigo-500/15">
+                                                    <Icon size={18} />
+                                                </span>
 
-                                                <p className="text-sm font-medium">
+                                                <p className="text-sm font-medium text-zinc-200">
                                                     {title}
                                                 </p>
 
-                                                <p className="mt-2 text-xs leading-5 text-slate-400">
+                                                <p className="mt-2 text-xs leading-5 text-zinc-500">
                                                     {message}
                                                 </p>
                                             </button>
@@ -437,19 +452,19 @@ export function ChatInterface({
 
                         {loading && (
                             <div className="flex items-start gap-3">
-                                <div className="rounded-xl bg-slate-800 p-2 text-blue-400">
+                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-zinc-800 text-indigo-300">
                                     <Bot size={20} />
                                 </div>
 
-                                <div className="max-w-[85%] rounded-2xl border border-slate-800 bg-slate-900 p-4">
+                                <div className="max-w-[min(85%,48rem)] rounded-2xl border border-white/[0.08] bg-zinc-900/80 p-4">
                                     {partialAnswer ? (
-                                        <p className="whitespace-pre-wrap break-words text-sm leading-7">
+                                        <p className="whitespace-pre-wrap break-words text-sm leading-7 text-zinc-200">
                                             {partialAnswer}
                                         </p>
                                     ) : (
                                         <div
                                             role="status"
-                                            className="flex items-center gap-2 text-sm text-slate-400"
+                                            className="flex items-center gap-2 text-sm text-zinc-500"
                                         >
                                             <LoaderCircle
                                                 size={16}
@@ -464,45 +479,47 @@ export function ChatInterface({
                         )}
 
                         {pending && (
-                            <section className="rounded-xl border border-amber-800/70 bg-amber-950/15 p-5">
+                            <section className="rounded-2xl border border-amber-500/20 bg-amber-500/[0.06] p-5">
                                 <h3 className="flex items-center gap-2 font-medium text-amber-300">
                                     <AlertTriangle size={20} />
                                     Confirmação necessária
                                 </h3>
 
-                                <p className="mt-3 text-sm">
-                                    Pedido: {pending.orderId}
+                                <p className="mt-3 text-sm text-zinc-300">
+                                    Pedido: <span className="font-mono font-medium text-amber-200">{pending.orderId}</span>
                                 </p>
 
-                                <p className="mt-2 text-xs text-slate-400">
+                                <p className="mt-2 text-xs text-zinc-500">
                                     Válida até{' '}
                                     {new Date(
                                         pending.expiresAt,
                                     ).toLocaleString('pt-BR')}
                                 </p>
 
-                                <p className="mt-3 text-xs leading-5 text-slate-400">
+                                <p className="mt-3 text-xs leading-5 text-zinc-400">
                                     Confirme somente se realmente deseja
                                     solicitar o cancelamento deste pedido.
                                 </p>
 
                                 <div className="mt-5 flex flex-wrap gap-3">
                                     <button
+                                        type="button"
                                         disabled={loading}
                                         onClick={() =>
                                             decideCancellation('confirm')
                                         }
-                                        className="rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-medium text-slate-950 hover:bg-amber-400"
+                                        className="rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-amber-300"
                                     >
                                         Confirmar solicitação
                                     </button>
 
                                     <button
+                                        type="button"
                                         disabled={loading}
                                         onClick={() =>
                                             decideCancellation('reject')
                                         }
-                                        className="rounded-lg border border-slate-700 px-4 py-2.5 text-sm hover:bg-slate-800"
+                                        className="rounded-xl border border-white/10 px-4 py-2.5 text-sm text-zinc-300 transition-colors hover:bg-white/[0.05]"
                                     >
                                         Não cancelar
                                     </button>
@@ -513,7 +530,7 @@ export function ChatInterface({
                         {error && (
                             <div
                                 role="alert"
-                                className="rounded-xl border border-red-900 bg-red-950/30 p-4 text-sm text-red-300"
+                                className="rounded-xl border border-red-500/20 bg-red-500/[0.07] p-4 text-sm text-red-300"
                             >
                                 {error}
                             </div>
@@ -523,12 +540,12 @@ export function ChatInterface({
                     </div>
                 </section>
 
-                <footer className="border-t border-slate-800 bg-slate-950/60 px-4 py-4">
+                <footer className="sticky bottom-0 border-t border-white/[0.08] bg-zinc-950/90 px-4 py-4 backdrop-blur-xl sm:px-7">
                     <form
                         onSubmit={handleSubmit}
                         className="mx-auto max-w-3xl"
                     >
-                        <div className="flex items-end gap-3 rounded-xl border border-slate-700 bg-slate-900 p-3">
+                        <div className="flex items-end gap-3 rounded-2xl border border-white/10 bg-zinc-900/90 p-2.5 shadow-lg shadow-black/10 transition-colors focus-within:border-indigo-400/40 sm:p-3">
                             <textarea
                                 aria-label="Mensagem"
                                 value={input}
@@ -543,7 +560,7 @@ export function ChatInterface({
                                         ? 'Confirme ou recuse a solicitação acima.'
                                         : 'Digite sua mensagem...'
                                 }
-                                className="min-w-0 flex-1 resize-none bg-transparent px-2 py-1 text-sm outline-none"
+                                className="min-h-12 min-w-0 flex-1 resize-none bg-transparent px-2 py-2 text-sm leading-6 text-zinc-100 outline-none placeholder:text-zinc-600"
                             />
 
                             {loading ? (
@@ -553,7 +570,7 @@ export function ChatInterface({
                                     onClick={() =>
                                         activeRequest.current?.abort()
                                     }
-                                    className="rounded-lg bg-slate-700 p-3"
+                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-800 text-zinc-200 transition-colors hover:bg-zinc-700"
                                 >
                                     <Square size={18} />
                                 </button>
@@ -562,14 +579,14 @@ export function ChatInterface({
                                     type="submit"
                                     aria-label="Enviar mensagem"
                                     disabled={!input.trim() || !!pending}
-                                    className="rounded-lg bg-blue-600 p-3 hover:bg-blue-500"
+                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500 text-white transition-colors hover:bg-indigo-400 disabled:bg-zinc-800 disabled:text-zinc-600"
                                 >
                                     <Send size={18} />
                                 </button>
                             )}
                         </div>
 
-                        <div className="mt-3 flex justify-between gap-2 text-xs text-slate-500">
+                        <div className="mt-3 flex justify-between gap-2 text-[11px] text-zinc-600">
                             <span>
                                 Assistente de IA · Ambiente demonstrativo
                             </span>

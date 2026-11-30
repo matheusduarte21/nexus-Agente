@@ -68,15 +68,16 @@ export function LoginForm({
     }
 
     return (
-        <main className="flex min-h-dvh items-center justify-center bg-slate-950 p-6">
-            <section className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-xl">
+        <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-[#09090b] p-5 sm:p-8">
+            <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-600/10 blur-[120px]" />
+            <section className="relative w-full max-w-md rounded-3xl border border-white/[0.08] bg-zinc-900/80 p-6 shadow-[0_24px_100px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:p-8">
                 <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-white">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-indigo-400/20 bg-indigo-500/15 text-indigo-300 shadow-inner shadow-indigo-300/10">
                         <Bot size={24} />
                     </div>
 
                     <div>
-                        <h1 className="text-base font-medium leading-tight text-slate-100">
+                        <h1 className="text-base font-semibold leading-tight tracking-tight text-zinc-100">
                             Nexus Commerce AI
                         </h1>
 
@@ -86,9 +87,9 @@ export function LoginForm({
                     </div>
                 </div>
 
-                <div className="my-6 border-t border-slate-800" />
+                <div className="my-7 border-t border-white/[0.08]" />
 
-                <h2 className="text-lg font-medium text-slate-100">
+                <h2 className="text-xl font-semibold tracking-tight text-zinc-100">
                     Acesse sua conta
                 </h2>
 
@@ -103,7 +104,7 @@ export function LoginForm({
                 >
                     <label
                         htmlFor="access-token"
-                        className="mb-1.5 block text-sm font-medium text-slate-200"
+                        className="mb-2 block text-sm font-medium text-zinc-200"
                     >
                         Token de acesso
                     </label>
@@ -131,10 +132,10 @@ export function LoginForm({
                             aria-describedby={
                                 error ? 'token-error' : undefined
                             }
-                            className={`h-11 w-full rounded-lg border bg-slate-950 pl-10 pr-11 text-sm text-slate-100 placeholder:text-slate-500 transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60 ${
+                            className={`h-12 w-full rounded-xl border bg-zinc-950/80 pl-10 pr-11 text-sm text-zinc-100 placeholder:text-zinc-600 transition-all focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60 ${
                                 error
                                     ? 'border-red-800 focus:border-red-600 focus:ring-red-600/30'
-                                    : 'border-slate-700 focus:border-blue-500 focus:ring-blue-500/30'
+                                    : 'border-white/10 focus:border-indigo-400/70 focus:ring-indigo-500/20'
                             }`}
                         />
 
@@ -147,7 +148,7 @@ export function LoginForm({
                                     : 'Mostrar token'
                             }
                             aria-pressed={visible}
-                            className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 transition-colors hover:text-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50"
+                            className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-500 transition-all hover:bg-white/5 hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60"
                         >
                             {visible ? (
                                 <EyeOff size={16} />
@@ -174,7 +175,7 @@ export function LoginForm({
                     <button
                         type="submit"
                         disabled={loading || !token.trim()}
-                        className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 text-sm font-medium text-white transition-colors hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-indigo-500 text-sm font-semibold text-white shadow-lg shadow-indigo-950/40 transition-all hover:bg-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         {loading ? 'Validando...' : 'Entrar'}
 
@@ -189,8 +190,8 @@ export function LoginForm({
                     </button>
                 </form>
 
-                <p className="mt-6 flex items-center justify-center gap-1.5 text-xs text-slate-500">
-                    <ShieldCheck size={14} />
+                <p className="mx-auto mt-7 flex w-fit items-center justify-center gap-2 rounded-full border border-emerald-500/15 bg-emerald-500/[0.06] px-3 py-1.5 text-xs text-emerald-300/80">
+                    <ShieldCheck size={14} className="text-emerald-400" />
                     Ambiente de demonstração autenticado
                 </p>
             </section>
