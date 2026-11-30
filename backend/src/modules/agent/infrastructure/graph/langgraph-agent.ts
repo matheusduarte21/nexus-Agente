@@ -7,8 +7,7 @@ import type { AgentGraphState } from './agent.state';
 import { AgentTools } from '../tools/agent-tools';
 
 import {
-  composeAgentReply,
-  UNAVAILABLE_REPLY,//// ajeitar
+  composeAgentReply
 } from '../response/compose-agent-reply';
 import { CustomerIdentity } from 'src/modules/auth';
 import type {
@@ -17,6 +16,7 @@ import type {
   AgentContext,
 } from '../../application/agent-query';
 import { AgentModel } from '../../application/ports/agent-model.port';
+import { UNAVAILABLE_REPLY } from '../const/compose-const.reply';
 
 export class LangGraphAgent implements AgentQuery {
   constructor(

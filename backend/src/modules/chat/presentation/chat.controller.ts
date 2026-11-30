@@ -31,8 +31,9 @@ import { chatRequestSchema } from './schemas/chat-request.schema';
 import type { ChatRequest } from './schemas/chat-request.schema';
 
 import { SseWriter } from './streaming/sse-writer';
-import { ChatBusyError, ChatService } from '../application/ports/chat.service';
+import { ChatService } from '../application/ports/chat.service';
 import { ChatRateLimited } from '../../auth';
+import { ChatBusyError } from '../application/error/chat-busy.error';
 
 type ChatResponse = AgentReply & {
   readonly sessionId: string;
