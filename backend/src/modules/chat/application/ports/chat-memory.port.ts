@@ -1,8 +1,6 @@
 import type { CustomerIdentity } from '../../../auth';
 
-import type {
-  ConversationMessage,
-} from '../../../agent';
+import type { ConversationMessage } from '../../../agent';
 
 export const CHAT_MEMORY = Symbol('CHAT_MEMORY');
 
