@@ -4,15 +4,15 @@ import { useState } from 'react';
 
 import {
   LoginForm,
-} from '@/components/login-form';
+} from '@/components/auth/login-form';
 
 import {
   ChatInterface,
-} from '@/components/chat-interface';
+} from '@/components/chat/chat-interface';
 
 import type {
   CustomerIdentity,
-} from '@/lib/chat.types';
+} from '@/types/chat';
 
 interface AuthSession {
   token: string;

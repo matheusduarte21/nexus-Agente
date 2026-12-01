@@ -8,7 +8,7 @@ import {
 
 import type {
     ChatMessage as Message,
-} from '@/lib/chat.types';
+} from '@/types/chat';
 
 interface ChatMessageProps {
     message: Message;

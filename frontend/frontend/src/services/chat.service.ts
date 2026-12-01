@@ -2,94 +2,17 @@
 import { z } from 'zod';
 
 import {
-    identitySchema,
     chatResponseSchema,
-} from './chat.types';
+} from '@/types/chat';
 
 import type {
-    CustomerIdentity,
     ChatRequest,
     ChatResponse,
     StreamUpdate,
-} from './chat.types';
+} from '@/types/chat';
 
-export class ApiError extends Error {
-    constructor(public readonly status: number) {
-        super('API request failed');
-        this.name = 'ApiError';
-    }
-}
-
-function getApiUrl(): string {
-    const url =
-        process.env.NEXT_PUBLIC_API_URL ??
-        'http://127.0.0.1:3000';
-
-    if (
-        url !== 'http://127.0.0.1:3000' &&
-        url !== 'http://localhost:3000'
-    ) {
-        throw new Error('Invalid demo API URL');
-    }
-
-    return url;
-}
-
-export function getErrorMessage(
-    error: unknown,
-): string {
-    if (error instanceof ApiError) {
-        switch (error.status) {
-            case 400:
-                return 'Solicitação inválida.';
-
-            case 401:
-                return 'Token inválido ou sessão não autorizada.';
-
-            case 403:
-                return 'Acesso não autorizado.';
-
-            case 409:
-                return 'Esta sessão está processando outra operação.';
-
-            case 429:
-                return 'Limite de mensagens atingido. Aguarde antes de tentar novamente.';
-
-            case 503:
-                return 'Serviço temporariamente indisponível.';
-        }
-    }
-
-    return 'Não foi possível concluir a comunicação. O resultado de uma operação já enviada pode estar pendente.';
-}
-
-export async function authenticate(
-    token: string,
-): Promise<CustomerIdentity> {
-    const response = await fetch(
-        `${getApiUrl()}/auth/me`,
-        {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                Accept: 'application/json',
-            },
-
-            credentials: 'omit',
-            cache: 'no-store',
-            redirect: 'error',
-
-            signal: AbortSignal.timeout(5000),
-        },
-    );
-
-    if (!response.ok) {
-        throw new ApiError(response.status);
-    }
-
-    const payload: unknown = await response.json();
-
-    return identitySchema.parse(payload);
-}
+import { getApiUrl } from '@/config/api';
+import { ApiError } from './api-error';
 
 function validateResponse(
     payload: unknown,

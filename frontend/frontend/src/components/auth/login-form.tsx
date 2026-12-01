@@ -16,12 +16,13 @@ import {
 
 import {
     authenticate,
-    getErrorMessage,
-} from '@/lib/api';
+} from '@/services/auth.service';
+
+import { getErrorMessage } from '@/services/api-error';
 
 import type {
     CustomerIdentity,
-} from '@/lib/chat.types';
+} from '@/types/chat';
 
 interface LoginFormProps {
     onAuthenticated: (
