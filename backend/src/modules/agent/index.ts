@@ -11,4 +11,5 @@ export type {
 } from './application/agent-query';
 
 export { cancellationReply } from './application/cancellation-reply';
+export { type ConversationMessage } from './application/agent-query';
 export { knowledgeAnswerSchema } from '../agent/infrastructure/llm/knowledge-answer.schema';

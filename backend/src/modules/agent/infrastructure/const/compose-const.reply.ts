@@ -1,4 +1,6 @@
-import { AgentReply } from '../..';
+import type {
+  AgentReply,
+} from '../../application/agent-query';
 
 export const UNAVAILABLE_REPLY: AgentReply = {
   status: 'unavailable',
