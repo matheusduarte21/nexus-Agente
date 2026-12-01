@@ -7,7 +7,6 @@ import { IOrder } from '../domain/order';
 
 export class HttpOrderReader implements OrderReader {
   private readonly timeoutMs = 3000;
-
   private readonly maxResponseBytes = 16 * 1024;
 
   constructor(

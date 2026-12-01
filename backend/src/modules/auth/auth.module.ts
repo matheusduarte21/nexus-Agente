@@ -22,7 +22,6 @@ const CREDENTIAL_VERIFIER = Symbol('CREDENTIAL_VERIFIER');
 @Module({
   imports: [
     ConfigModule,
-
     ThrottlerModule.forRoot(createUserRateLimitOptions()),
   ],
 

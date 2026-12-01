@@ -6,12 +6,11 @@ import type { ThrottlerModuleOptions } from '@nestjs/throttler';
 
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 import { IAuthenticatedRequest } from '../http/authenticated-request';
-
-export const USER_REQUEST_LIMIT = 60;
-
-export const CHAT_REQUEST_LIMIT = 5;
-
-const CHAT_RATE_LIMIT_KEY = 'nexus:auth:chat-rate-limit';
+import {
+  USER_REQUEST_LIMIT,
+  CHAT_REQUEST_LIMIT,
+  CHAT_RATE_LIMIT_KEY,
+} from '../../application/infrastructure/const/const-rate-limit';
 
 export const ChatRateLimited = (): MethodDecorator =>
   SetMetadata(CHAT_RATE_LIMIT_KEY, true);

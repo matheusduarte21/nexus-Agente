@@ -11,18 +11,7 @@ import type { KnowledgeSearchResult } from '../../domain/knowledge-search-result
 
 import { isValidEmbedding } from '../embeddings/embedding-validation';
 import { KnowledgeSearchRepository } from '../../application/ports/knowledge-search.port';
-
-const searchFields = {
-  chunkId: knowledgeChunks.id,
-  documentId: knowledgeDocuments.id,
-  sourceKey: knowledgeDocuments.sourceKey,
-  title: knowledgeDocuments.title,
-  version: knowledgeDocuments.version,
-  content: knowledgeChunks.content,
-  chunkIndex: knowledgeChunks.chunkIndex,
-  pageNumber: knowledgeChunks.pageNumber,
-  section: knowledgeChunks.section,
-};
+import { searchFields } from '../const/fields-const-persitente';
 
 export class PostgresKnowledgeRepository implements KnowledgeSearchRepository {
   constructor(private readonly database: Pick<DatabaseService, 'db'>) {}

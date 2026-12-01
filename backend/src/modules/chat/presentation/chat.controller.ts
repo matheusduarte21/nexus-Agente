@@ -78,7 +78,6 @@ export class ChatController {
     @Res()
     response: Response,
   ): Promise<void> {
-    // Validate before opening the SSE connection.
     this.validateIdentity(customer, body);
 
     const correlationId = this.getCorrelationId(request);

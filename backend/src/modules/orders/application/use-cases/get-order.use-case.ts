@@ -46,7 +46,6 @@ export class GetOrderUseCase implements OrderQuery {
     };
   }
 
-  //ver possibilidade de colocar em um validador de id de pedido separado, para ser usado em outros casos de uso
   private validateOrderId(orderId: string): void {
     if (
       orderId.length === 0 ||

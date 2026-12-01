@@ -23,15 +23,15 @@ export class OpenAIEmbeddingProvider implements EmbeddingProvider {
   private readonly client: OpenAI;
 
   constructor(apiKey: string) {
-    this.client = new OpenAI({
+    this.client = this.createClient(apiKey);
+  }
+
+  private createClient(apiKey: string): OpenAI {
+    return new OpenAI({
       apiKey,
-
       baseURL: 'https://api.openai.com/v1',
-
       timeout: 10_000,
-
       maxRetries: 0,
-
       logLevel: 'off',
     });
   }

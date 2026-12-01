@@ -16,9 +16,15 @@ export class MockCredentialVerifier implements ICredentialVerifier {
   private readonly credentials: readonly StoredCredential[];
 
   constructor(credentials: readonly DemoCredential[]) {
+    this.credentials = this.initializeCredentials(credentials);
+  }
+
+  private initializeCredentials(
+    credentials: readonly DemoCredential[],
+  ): readonly StoredCredential[] {
     const hashes = new Set<string>();
 
-    this.credentials = credentials.map((credential) => {
+    return credentials.map((credential) => {
       if (
         credential.tokenHash.length !== 64 ||
         !/^[a-f0-9]{64}$/.test(credential.tokenHash)

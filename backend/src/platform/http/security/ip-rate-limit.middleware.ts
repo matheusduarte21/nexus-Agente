@@ -5,7 +5,6 @@ import { CORRELATION_HEADER } from '../../logging/http-logging.middleware';
 
 export const IP_REQUEST_LIMIT = 120;
 export const RATE_LIMIT_WINDOW_MS = 60_000;
-//colocar em um const
 
 export function createIpRateLimitMiddleware(
   limit = IP_REQUEST_LIMIT,
