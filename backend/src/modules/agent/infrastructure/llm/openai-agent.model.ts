@@ -1,11 +1,13 @@
 import { ChatOpenAI } from '@langchain/openai';
 
-import { HumanMessage, SystemMessage } from '@langchain/core/messages';
-import { observeGeneration } from 'src/platform/observability/telemetry';
+import {
+  AIMessage,
+  HumanMessage,
+  SystemMessage,
+} from '@langchain/core/messages';
 import { SYSTEM_PROMPT } from '../prompts/system.prompt';
 import { ANSWER_PROMPT } from '../prompts/answer.prompt';
 import { TOOL_DEFINITIONS } from '../tools/tool-definitions';
-import { AIMessage } from '@langchain/core/messages';
 import { KnowledgeEvidence } from 'src/modules/knowledge';
 import {
   AgentModel,
@@ -20,11 +22,8 @@ import { limitConversationHistory } from '../../application/conversation-context
 
 export class OpenAIAgentModel implements AgentModel {
   private readonly model: ChatOpenAI;
-  private readonly modelName: string;
 
   constructor(apiKey: string, modelName: string) {
-    this.modelName = modelName;
-
     this.model = new ChatOpenAI({
       apiKey,
       model: modelName,
@@ -59,35 +58,21 @@ export class OpenAIAgentModel implements AgentModel {
       tool_choice: 'auto',
     });
 
-    const response = await observeGeneration(
-      'llm.select',
-      this.modelName,
+    const response = await modelWithTools.invoke(
+      [
+        new SystemMessage(SYSTEM_PROMPT),
 
-      async (recordUsage) => {
-        const result = await modelWithTools.invoke(
-          [
-            new SystemMessage(SYSTEM_PROMPT),
+        ...conversationMessages,
 
-            ...conversationMessages,
-
-            new HumanMessage(
-              JSON.stringify({
-                message,
-                lastOrderId: lastOrderId ?? null,
-              }),
-            ),
-          ],
-          {
-            signal: this.createSignal(signal),
-          },
-        );
-
-        recordUsage(
-          result.usage_metadata?.input_tokens,
-          result.usage_metadata?.output_tokens,
-        );
-
-        return result;
+        new HumanMessage(
+          JSON.stringify({
+            message,
+            lastOrderId: lastOrderId ?? null,
+          }),
+        ),
+      ],
+      {
+        signal: this.createSignal(signal),
       },
     );
 
@@ -140,34 +125,21 @@ export class OpenAIAgentModel implements AgentModel {
       })),
     };
 
-    return observeGeneration(
-      'llm.answer',
-      this.modelName,
+    const result = await structuredModel.invoke(
+      [
+        new SystemMessage(ANSWER_PROMPT),
 
-      async (recordUsage) => {
-        const result = await structuredModel.invoke(
-          [
-            new SystemMessage(ANSWER_PROMPT),
-
-            new HumanMessage(JSON.stringify(payload)),
-          ],
-          {
-            signal: this.createSignal(signal),
-          },
-        );
-
-        const usage = AIMessage.isInstance(result.raw)
-          ? result.raw.usage_metadata
-          : undefined;
-
-        recordUsage(usage?.input_tokens, usage?.output_tokens);
-
-        return result.parsed;
+        new HumanMessage(JSON.stringify(payload)),
+      ],
+      {
+        signal: this.createSignal(signal),
       },
     );
+
+    return result.parsed;
   }
 
-  public generateConversationAnswer(
+  public async generateConversationAnswer(
     message: string,
     history: readonly ConversationMessage[],
     operation: ConversationOperation,
@@ -194,28 +166,17 @@ export class OpenAIAgentModel implements AgentModel {
       })),
     };
 
-    return observeGeneration(
-      'llm.conversation',
-      this.modelName,
-      async (recordUsage) => {
-        const result = await structuredModel.invoke(
-          [
-            new SystemMessage(CONVERSATION_PROMPT),
-            new HumanMessage(JSON.stringify(payload)),
-          ],
-          {
-            signal: this.createSignal(signal),
-          },
-        );
-
-        const usage = AIMessage.isInstance(result.raw)
-          ? result.raw.usage_metadata
-          : undefined;
-
-        recordUsage(usage?.input_tokens, usage?.output_tokens);
-        return result.parsed;
+    const result = await structuredModel.invoke(
+      [
+        new SystemMessage(CONVERSATION_PROMPT),
+        new HumanMessage(JSON.stringify(payload)),
+      ],
+      {
+        signal: this.createSignal(signal),
       },
     );
+
+    return result.parsed;
   }
 
   private createSignal(signal?: AbortSignal): AbortSignal {

@@ -55,19 +55,6 @@ export const envSchema = z
         }
       }, 'Invalid Order API URL')
       .optional(),
-    LANGFUSE_ENABLED: z
-      .enum(['true', 'false'])
-      .default('false')
-      .transform((value) => value === 'true'),
-
-    LANGFUSE_BASE_URL: z
-      .enum(['https://cloud.langfuse.com', 'https://us.cloud.langfuse.com'])
-      .default('https://cloud.langfuse.com'),
-
-    LANGFUSE_PUBLIC_KEY: z.string().trim().min(1).optional(),
-
-    LANGFUSE_SECRET_KEY: z.string().trim().min(1).optional(),
-
     ORDER_API_TOKEN: z
       .string()
       .length(64)
@@ -131,21 +118,6 @@ export const envSchema = z
         path: ['OPENAI_API_KEY'],
         message: 'Required OpenAI configuration',
       });
-    }
-
-    if (env.LANGFUSE_ENABLED) {
-      for (const field of [
-        'LANGFUSE_PUBLIC_KEY',
-        'LANGFUSE_SECRET_KEY',
-      ] as const) {
-        if (!env[field]) {
-          ctx.addIssue({
-            code: 'custom',
-            path: [field],
-            message: 'Required Langfuse configuration',
-          });
-        }
-      }
     }
   });
 

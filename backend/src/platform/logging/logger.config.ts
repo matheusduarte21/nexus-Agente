@@ -57,8 +57,6 @@ export function createLoggerOptions(
         '*.apiKey',
         '*.accessToken',
         'OPENAI_API_KEY',
-        'LANGFUSE_PUBLIC_KEY',
-        'LANGFUSE_SECRET_KEY',
         'ORDER_API_TOKEN',
         'DATABASE_URL',
         'MIGRATION_DATABASE_URL',

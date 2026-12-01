@@ -22,10 +22,6 @@ import type { AgentReply } from '../../agent';
 
 import { ZodValidationPipe } from '../../../platform/http/validation/zod-validation.pipe';
 
-import { withChatTelemetry } from '../../../platform/observability/telemetry';
-
-import type { ProgressListener } from '../../../platform/observability/telemetry';
-
 import { chatRequestSchema } from './schemas/chat-request.schema';
 
 import type { ChatRequest } from './schemas/chat-request.schema';
@@ -112,12 +108,7 @@ export class ChatController {
     response.once('close', cleanup);
 
     try {
-      const result = await this.runChat(
-        customer,
-        body,
-        correlationId,
-        (event, data) => writer.send(event, data),
-      );
+      const result = await this.runChat(customer, body, correlationId);
 
       if (writer.isClosed()) {
         return;
@@ -161,50 +152,43 @@ export class ChatController {
     }
   }
 
-  private runChat(
+  private async runChat(
     customer: CustomerIdentity,
     body: ChatRequest,
     correlationId: string,
-    listener?: ProgressListener,
   ): Promise<ChatResponse> {
-    return withChatTelemetry(
-      correlationId,
-      async () => {
-        try {
-          const reply = await this.service.execute(
-            customer,
-            body.sessionId,
-            body.message,
-            correlationId,
-            body.confirmation,
-          );
+    try {
+      const reply = await this.service.execute(
+        customer,
+        body.sessionId,
+        body.message,
+        correlationId,
+        body.confirmation,
+      );
 
-          if (reply.status === 'unavailable') {
-            throw new ServiceUnavailableException();
-          }
+      if (reply.status === 'unavailable') {
+        throw new ServiceUnavailableException();
+      }
 
-          return {
-            sessionId: body.sessionId,
-            status: reply.status,
-            answer: reply.answer,
-            sources: reply.sources,
+      return {
+        sessionId: body.sessionId,
+        status: reply.status,
+        answer: reply.answer,
+        sources: reply.sources,
 
-            ...(reply.confirmation
-              ? {
-                  confirmation: reply.confirmation,
-                }
-              : {}),
-          };
-        } catch (error: unknown) {
-          if (error instanceof ChatBusyError) {
-            throw new ConflictException();
-          }
+        ...(reply.confirmation
+          ? {
+              confirmation: reply.confirmation,
+            }
+          : {}),
+      };
+    } catch (error: unknown) {
+      if (error instanceof ChatBusyError) {
+        throw new ConflictException();
+      }
 
-          throw error;
-        }
-      },
-      listener,
-    );
+      throw error;
+    }
   }
 
   private validateIdentity(

@@ -2,7 +2,6 @@ import { AgentQuery, AgentReply, cancellationReply } from 'src/modules/agent';
 import { CustomerIdentity } from 'src/modules/auth';
 import { CancellationWorkflow } from 'src/modules/cancellation';
 import { ChatMemory } from './chat-memory.port';
-import { observeStage } from 'src/platform/observability/telemetry';
 import { ChatBusyError } from '../error/chat-busy.error';
 
 export interface ChatConfirmation {
@@ -35,25 +34,21 @@ export class ChatService {
     this.activeSessions.add(key);
 
     try {
-      const session = await observeStage('memory', () =>
-        this.memory.open(customer, sessionId),
-      );
+      const session = await this.memory.open(customer, sessionId);
 
       let reply: AgentReply;
 
       let lastOrderId: string | undefined;
 
       if (confirmation) {
-        const outcome = await observeStage('confirmation', () =>
-          this.cancellation.decide(
-            {
-              customer,
-              sessionId,
-              correlationId,
-            },
-            confirmation.requestId,
-            confirmation.decision,
-          ),
+        const outcome = await this.cancellation.decide(
+          {
+            customer,
+            sessionId,
+            correlationId,
+          },
+          confirmation.requestId,
+          confirmation.decision,
         );
 
         reply = cancellationReply(outcome);
@@ -94,14 +89,12 @@ export class ChatService {
         ? `Cancellation decision: ${confirmation.decision}`
         : message;
 
-      await observeStage('persistence', () =>
-        this.memory.appendTurn(
-          customer,
-          sessionId,
-          storedMessage,
-          reply.answer,
-          lastOrderId,
-        ),
+      await this.memory.appendTurn(
+        customer,
+        sessionId,
+        storedMessage,
+        reply.answer,
+        lastOrderId,
       );
 
       return reply;

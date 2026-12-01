@@ -12,7 +12,6 @@ import { HealthController } from './platform/http/health.controller';
 import { createLoggerOptions } from './platform/logging/logger.config';
 import { OrdersModule } from './modules/orders';
 import { ChatModule } from './modules/chat';
-import { ObservabilityModule } from './platform/observability/observability.module';
 import { DatabaseModule } from './platform/database/database.module';
 @Module({
   imports: [
@@ -51,7 +50,6 @@ import { DatabaseModule } from './platform/database/database.module';
     KnowledgeModule,
     AgentModule,
     ChatModule,
-    ObservabilityModule,
   ],
 
   controllers: [HealthController],

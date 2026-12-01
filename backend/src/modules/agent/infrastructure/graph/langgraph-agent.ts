@@ -1,10 +1,5 @@
 import { StateGraph, START, END } from '@langchain/langgraph';
 
-import {
-  observeStage,
-  observeAgentMetadata,
-} from 'src/platform/observability/telemetry';
-
 import { AgentState } from './agent.state';
 
 import type { AgentGraphState } from './agent.state';
@@ -68,13 +63,11 @@ export class LangGraphAgent implements AgentQuery {
         .addNode('model', async (state: AgentGraphState) => {
           signal.throwIfAborted();
 
-          const selection = await observeStage('model', () =>
-            this.model.selectTool(
-              state.message,
-              state.history,
-              signal,
-              context?.lastOrderId ?? undefined,
-            ),
+          const selection = await this.model.selectTool(
+            state.message,
+            state.history,
+            signal,
+            context?.lastOrderId ?? undefined,
           );
 
           return {
@@ -85,8 +78,10 @@ export class LangGraphAgent implements AgentQuery {
         .addNode('tools', async (state: AgentGraphState) => {
           signal.throwIfAborted();
 
-          const result = await observeStage('tool', () =>
-            this.tools.execute(state.selection, trustedCustomer, context),
+          const result = await this.tools.execute(
+            state.selection,
+            trustedCustomer,
+            context,
           );
 
           signal.throwIfAborted();
@@ -99,14 +94,12 @@ export class LangGraphAgent implements AgentQuery {
         .addNode('answer', async (state: AgentGraphState) => {
           signal.throwIfAborted();
 
-          const reply = await observeStage('answer', () =>
-            composeAgentReply(
-              this.model,
-              state.message,
-              state.result,
-              signal,
-              state.history,
-            ),
+          const reply = await composeAgentReply(
+            this.model,
+            state.message,
+            state.result,
+            signal,
+            state.history,
           );
 
           signal.throwIfAborted();
@@ -147,40 +140,6 @@ export class LangGraphAgent implements AgentQuery {
           signal,
         },
       );
-
-      const historyUserMessageCount = history.filter(
-        (item) => item.role === 'user',
-      ).length;
-
-      observeAgentMetadata({
-        correlationId: context?.correlationId ?? '',
-        historyMessageCount: history.length,
-        historyUserMessageCount,
-        historyAssistantMessageCount: history.length - historyUserMessageCount,
-        historyCharacterCount: history.reduce(
-          (total, item) => total + item.content.length,
-          0,
-        ),
-        ...(state.selection.kind === 'call'
-          ? {
-              selectedTool: state.selection.name as
-                | 'get_order'
-                | 'search_knowledge'
-                | 'request_cancellation'
-                | 'recall_conversation'
-                | 'respond_without_action',
-            }
-          : {}),
-        selectionKind: state.selection.kind,
-        resultKind: state.result.kind,
-        ...(state.result.kind === 'no_action'
-          ? { noActionReason: state.result.reason }
-          : {}),
-        ...(state.result.kind === 'conversation'
-          ? { conversationOperation: state.result.operation }
-          : {}),
-        replyStatus: state.reply.status,
-      });
 
       return {
         result: state.result,

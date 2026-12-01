@@ -13,7 +13,6 @@ import {
   isValidEmbedding,
   validateEmbeddingInputs,
 } from './embedding-validation';
-import { observeGeneration } from 'src/platform/observability/telemetry';
 
 export class OpenAIEmbeddingProvider implements EmbeddingProvider {
   public readonly model = OPENAI_EMBEDDING_MODEL;
@@ -40,23 +39,12 @@ export class OpenAIEmbeddingProvider implements EmbeddingProvider {
     validateEmbeddingInputs(texts);
 
     try {
-      const response = await observeGeneration(
-        'embedding',
-        this.model,
-
-        async (recordUsage) => {
-          const result = await this.client.embeddings.create({
-            model: this.model,
-            input: texts,
-            dimensions: this.dimensions,
-            encoding_format: 'float',
-          });
-
-          recordUsage(result.usage.prompt_tokens, 0);
-
-          return result;
-        },
-      );
+      const response = await this.client.embeddings.create({
+        model: this.model,
+        input: texts,
+        dimensions: this.dimensions,
+        encoding_format: 'float',
+      });
 
       const results = [...response.data].sort(
         (first, second) => first.index - second.index,
