@@ -62,7 +62,6 @@ export class PostgresChatMemory implements ChatMemory {
 
       return {
         lastOrderId: session.lastOrderId,
-
         history: history.reverse(),
       };
     });

@@ -17,7 +17,7 @@ export class ChatService {
     private readonly memory: ChatMemory,
     private readonly agent: AgentQuery,
     private readonly cancellation: CancellationWorkflow,
-  ) { }
+  ) {}
 
   public async execute(
     customer: CustomerIdentity,

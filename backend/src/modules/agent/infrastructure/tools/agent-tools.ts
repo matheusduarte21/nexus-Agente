@@ -11,6 +11,7 @@ import {
   getOrderSchema,
   respondWithoutActionSchema,
   searchKnowledgeSchema,
+  recallConversationSchema,
 } from './tool-definitions';
 export class AgentTools {
   constructor(
@@ -34,6 +35,18 @@ export class AgentTools {
 
     try {
       switch (selection.name) {
+        case 'recall_conversation': {
+          const args = recallConversationSchema.safeParse(selection.args);
+
+          if (!args.success || !context) {
+            return { kind: 'invalid_tool' };
+          }
+
+          return {
+            kind: 'conversation',
+            operation: args.data.operation,
+          };
+        }
         case 'get_order': {
           const args = getOrderSchema.safeParse(selection.args);
 

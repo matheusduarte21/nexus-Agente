@@ -10,10 +10,7 @@ type Stage =
   'memory' | 'model' | 'tool' | 'answer' | 'confirmation' | 'persistence';
 
 type GenerationName =
-  | 'llm.select'
-  | 'llm.answer'
-  | 'llm.conversation'
-  | 'embedding';
+  'llm.select' | 'llm.answer' | 'llm.conversation' | 'embedding';
 
 export type ProgressEvent = `${Stage}.${'started' | 'completed'}`;
 
@@ -82,10 +79,10 @@ export async function withChatTelemetry<T>(
 
   const root = tracingEnabled
     ? safely(() =>
-      startObservation('nexus.chat', {
-        metadata: { correlationId },
-      }),
-    )
+        startObservation('nexus.chat', {
+          metadata: { correlationId },
+        }),
+      )
     : undefined;
 
   let outcome: 'completed' | 'failed' = 'failed';
@@ -175,6 +172,65 @@ export async function observeStage<T>(
   }
 }
 
+export interface SafeAgentMetadata {
+  readonly historyMessageCount: number;
+  readonly historyUserMessageCount: number;
+  readonly historyAssistantMessageCount: number;
+  readonly historyCharacterCount: number;
+  readonly selectedTool?:
+    | 'get_order'
+    | 'search_knowledge'
+    | 'request_cancellation'
+    | 'recall_conversation'
+    | 'respond_without_action';
+  readonly selectionKind: 'call' | 'none' | 'invalid';
+  readonly resultKind:
+    | 'order'
+    | 'knowledge'
+    | 'no_tool'
+    | 'not_found'
+    | 'invalid_tool'
+    | 'unavailable'
+    | 'cancellation'
+    | 'no_action'
+    | 'conversation';
+  readonly noActionReason?:
+    | 'greeting'
+    | 'missing_order_id'
+    | 'missing_cancellation_order_id'
+    | 'access_denied'
+    | 'out_of_scope'
+    | 'security_refusal'
+    | 'clarification_required';
+  readonly conversationOperation?:
+    'last_user_message' | 'recall_information' | 'summarize_conversation';
+  readonly replyStatus:
+    | 'answered'
+    | 'no_evidence'
+    | 'not_found'
+    | 'needs_input'
+    | 'invalid_tool'
+    | 'unavailable'
+    | 'confirmation_required'
+    | 'cancellation_requested'
+    | 'cancellation_rejected'
+    | 'cancellation_processing'
+    | 'cancellation_expired'
+    | 'cancellation_not_eligible'
+    | 'cancellation_conflict'
+    | 'cancellation_failed';
+  readonly correlationId: string;
+}
+
+export function observeAgentMetadata(metadata: SafeAgentMetadata): void {
+  safely(() => {
+    logger.log({
+      event: 'ai.agent.metadata',
+      ...metadata,
+    });
+  });
+}
+
 export async function observeGeneration<T>(
   name: GenerationName,
   model: string,
@@ -229,12 +285,12 @@ export async function observeGeneration<T>(
 
         ...(usage
           ? {
-            usageDetails: {
-              input: usage.input,
-              output: usage.output,
-              total: usage.total,
-            },
-          }
+              usageDetails: {
+                input: usage.input,
+                output: usage.output,
+                total: usage.total,
+              },
+            }
           : {}),
       });
     });

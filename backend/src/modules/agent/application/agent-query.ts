@@ -40,8 +40,9 @@ export type AgentResult =
       readonly reason: NoActionReason;
     }
   | {
-    readonly kind: 'conversation';
-  }
+      readonly kind: 'conversation';
+      readonly operation: ConversationOperation;
+    };
 
 export interface AgentReply {
   readonly status:
@@ -75,6 +76,8 @@ export interface ConversationMessage {
   readonly role: 'user' | 'assistant';
   readonly content: string;
 }
+export type ConversationOperation =
+  'last_user_message' | 'recall_information' | 'summarize_conversation';
 export interface AgentQuery {
   execute(
     customer: CustomerIdentity,

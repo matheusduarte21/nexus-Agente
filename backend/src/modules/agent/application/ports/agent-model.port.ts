@@ -2,6 +2,7 @@ import type { KnowledgeEvidence } from '../../../knowledge';
 
 import type {
   ConversationMessage,
+  ConversationOperation,
 } from '../agent-query';
 
 export const AGENT_MODEL = Symbol('AGENT_MODEL');
@@ -34,6 +35,7 @@ export interface AgentModel {
   generateConversationAnswer(
     message: string,
     history: readonly ConversationMessage[],
+    operation: ConversationOperation,
     signal?: AbortSignal,
   ): Promise<unknown>;
 }

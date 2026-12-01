@@ -1,32 +1,19 @@
-import {
-  StateGraph,
-  START,
-  END,
-} from '@langchain/langgraph';
+import { StateGraph, START, END } from '@langchain/langgraph';
 
 import {
   observeStage,
+  observeAgentMetadata,
 } from 'src/platform/observability/telemetry';
 
-import {
-  AgentState,
-} from './agent.state';
+import { AgentState } from './agent.state';
 
-import type {
-  AgentGraphState,
-} from './agent.state';
+import type { AgentGraphState } from './agent.state';
 
-import {
-  AgentTools,
-} from '../tools/agent-tools';
+import { AgentTools } from '../tools/agent-tools';
 
-import {
-  composeAgentReply,
-} from '../response/compose-agent-reply';
+import { composeAgentReply } from '../response/compose-agent-reply';
 
-import type {
-  CustomerIdentity,
-} from '../../../auth';
+import type { CustomerIdentity } from '../../../auth';
 
 import type {
   AgentQuery,
@@ -34,19 +21,16 @@ import type {
   AgentContext,
 } from '../../application/agent-query';
 
-import type {
-  AgentModel,
-} from '../../application/ports/agent-model.port';
+import type { AgentModel } from '../../application/ports/agent-model.port';
 
-import {
-  UNAVAILABLE_REPLY,
-} from '../const/compose-const.reply';
+import { UNAVAILABLE_REPLY } from '../const/compose-const.reply';
+import { limitConversationHistory } from '../../application/conversation-context';
 
 export class LangGraphAgent implements AgentQuery {
   constructor(
     private readonly model: AgentModel,
     private readonly tools: AgentTools,
-  ) { }
+  ) {}
 
   public async execute(
     customer: CustomerIdentity,
@@ -66,11 +50,7 @@ export class LangGraphAgent implements AgentQuery {
       return {
         result,
 
-        reply: await composeAgentReply(
-          this.model,
-          '',
-          result,
-        ),
+        reply: await composeAgentReply(this.model, '', result),
       };
     }
 
@@ -80,7 +60,7 @@ export class LangGraphAgent implements AgentQuery {
 
     const signal = AbortSignal.timeout(30_000);
 
-    const history = context?.history ?? [];
+    const history = limitConversationHistory(context?.history ?? [], message);
 
     try {
       const graph = new StateGraph(AgentState)
@@ -106,11 +86,7 @@ export class LangGraphAgent implements AgentQuery {
           signal.throwIfAborted();
 
           const result = await observeStage('tool', () =>
-            this.tools.execute(
-              state.selection,
-              trustedCustomer,
-              context,
-            ),
+            this.tools.execute(state.selection, trustedCustomer, context),
           );
 
           signal.throwIfAborted();
@@ -140,52 +116,13 @@ export class LangGraphAgent implements AgentQuery {
           };
         })
 
-        .addNode('conversation', async (state: AgentGraphState) => {
-          signal.throwIfAborted();
-
-          const result = {
-            kind: 'conversation',
-          } as const;
-
-          const reply = await observeStage('answer', () =>
-            composeAgentReply(
-              this.model,
-              state.message,
-              result,
-              signal,
-              state.history,
-            ),
-          );
-
-          signal.throwIfAborted();
-
-          return {
-            result,
-            reply,
-          };
-        })
-
         .addEdge(START, 'model')
 
-        .addConditionalEdges(
-          'model',
-
-          (state: AgentGraphState) =>
-            state.selection.kind === 'none'
-              ? 'conversation'
-              : 'tools',
-
-          {
-            conversation: 'conversation',
-            tools: 'tools',
-          },
-        )
+        .addEdge('model', 'tools')
 
         .addEdge('tools', 'answer')
 
         .addEdge('answer', END)
-
-        .addEdge('conversation', END)
 
         .compile();
 
@@ -210,6 +147,40 @@ export class LangGraphAgent implements AgentQuery {
           signal,
         },
       );
+
+      const historyUserMessageCount = history.filter(
+        (item) => item.role === 'user',
+      ).length;
+
+      observeAgentMetadata({
+        correlationId: context?.correlationId ?? '',
+        historyMessageCount: history.length,
+        historyUserMessageCount,
+        historyAssistantMessageCount: history.length - historyUserMessageCount,
+        historyCharacterCount: history.reduce(
+          (total, item) => total + item.content.length,
+          0,
+        ),
+        ...(state.selection.kind === 'call'
+          ? {
+              selectedTool: state.selection.name as
+                | 'get_order'
+                | 'search_knowledge'
+                | 'request_cancellation'
+                | 'recall_conversation'
+                | 'respond_without_action',
+            }
+          : {}),
+        selectionKind: state.selection.kind,
+        resultKind: state.result.kind,
+        ...(state.result.kind === 'no_action'
+          ? { noActionReason: state.result.reason }
+          : {}),
+        ...(state.result.kind === 'conversation'
+          ? { conversationOperation: state.result.operation }
+          : {}),
+        replyStatus: state.reply.status,
+      });
 
       return {
         result: state.result,

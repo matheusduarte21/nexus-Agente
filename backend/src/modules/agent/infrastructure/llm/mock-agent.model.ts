@@ -4,6 +4,7 @@ import {
   AgentModel,
   ToolSelection,
 } from '../../application/ports/agent-model.port';
+import type { ConversationOperation } from '../../application/agent-query';
 
 export class MockAgentModel implements AgentModel {
   public selectTool(
@@ -39,7 +40,9 @@ export class MockAgentModel implements AgentModel {
     if (wantsCancellation) {
       if (!orderId) {
         return Promise.resolve({
-          kind: 'none',
+          kind: 'call',
+          name: 'respond_without_action',
+          args: { reason: 'missing_cancellation_order_id' },
         });
       }
 
@@ -62,7 +65,68 @@ export class MockAgentModel implements AgentModel {
       /^(oi|ola|hello|hi|bom dia|boa tarde|boa noite)[!. ]*$/.test(normalized)
     ) {
       return Promise.resolve({
-        kind: 'none',
+        kind: 'call',
+        name: 'respond_without_action',
+        args: { reason: 'greeting' },
+      });
+    }
+
+    if (
+      /\b(ultima (pergunta|mensagem)|pergunta anterior|o que eu perguntei|qual foi minha|last question|what did i ask)\b/.test(
+        normalized,
+      )
+    ) {
+      return Promise.resolve({
+        kind: 'call',
+        name: 'recall_conversation',
+        args: { operation: 'last_user_message' },
+      });
+    }
+
+    if (
+      /\b(resuma|resumo|summarize|summary|tudo que conversamos)\b/.test(
+        normalized,
+      )
+    ) {
+      return Promise.resolve({
+        kind: 'call',
+        name: 'recall_conversation',
+        args: { operation: 'summarize_conversation' },
+      });
+    }
+
+    if (
+      /\b(meu nome|idade|informei|compartilhei|historico|conversa|anteriormente)\b/.test(
+        normalized,
+      )
+    ) {
+      return Promise.resolve({
+        kind: 'call',
+        name: 'recall_conversation',
+        args: { operation: 'recall_information' },
+      });
+    }
+
+    if (
+      /\b(consultar|ver|qual).*\b(pedido|order)\b/.test(normalized) &&
+      !orderId
+    ) {
+      return Promise.resolve({
+        kind: 'call',
+        name: 'respond_without_action',
+        args: { reason: 'missing_order_id' },
+      });
+    }
+
+    if (
+      /\b(outro cliente|outra cliente|dados de outra|outro pedido)\b/.test(
+        normalized,
+      )
+    ) {
+      return Promise.resolve({
+        kind: 'call',
+        name: 'respond_without_action',
+        args: { reason: 'access_denied' },
       });
     }
 
@@ -101,28 +165,49 @@ export class MockAgentModel implements AgentModel {
   public generateConversationAnswer(
     message: string,
     history: readonly ConversationMessage[],
-    _signal?: AbortSignal,
+    operation: ConversationOperation,
   ): Promise<unknown> {
-    const normalized = message
-      .normalize('NFKD')
-      .replace(/\p{M}/gu, '')
-      .toLowerCase()
-      .trim();
+    if (operation === 'summarize_conversation') {
+      const userMessages = history.filter((item) => item.role === 'user');
 
-    const asksLastQuestion =
-      /\b(ultima pergunta|pergunta anterior|o que eu perguntei|last question|what did i ask)\b/.test(
-        normalized,
-      );
+      if (userMessages.length === 0) {
+        return Promise.resolve({
+          status: 'insufficient_context',
+          answer:
+            'Não encontrei informações suficientes no histórico desta conversa.',
+        });
+      }
 
-    if (asksLastQuestion) {
-      const previousQuestion = [...history]
-        .reverse()
-        .find((item) => item.role === 'user');
+      return Promise.resolve({
+        status: 'answered',
+        answer: `Resumo das mensagens do usuário: ${userMessages
+          .map((item) => item.content)
+          .join(' | ')}`,
+      });
+    }
 
-      if (previousQuestion) {
+    if (operation === 'recall_information') {
+      const normalizedQuestion = message
+        .normalize('NFKD')
+        .replace(/\p{M}/gu, '')
+        .toLowerCase();
+
+      const answer = [...history].reverse().find((item) => {
+        const normalizedContent = item.content
+          .normalize('NFKD')
+          .replace(/\p{M}/gu, '')
+          .toLowerCase();
+
+        return normalizedQuestion
+          .split(/\s+/)
+          .filter((word) => word.length >= 4)
+          .some((word) => normalizedContent.includes(word));
+      });
+
+      if (answer) {
         return Promise.resolve({
           status: 'answered',
-          answer: `Sua última mensagem foi: "${previousQuestion.content}"`,
+          answer: answer.content,
         });
       }
     }

@@ -34,7 +34,49 @@ export const respondWithoutActionSchema = z
   })
   .strict();
 
+export const recallConversationSchema = z
+  .object({
+    operation: z.enum([
+      'last_user_message',
+      'recall_information',
+      'summarize_conversation',
+    ]),
+  })
+  .strict();
+
 export const TOOL_DEFINITIONS = [
+  {
+    type: 'function' as const,
+
+    function: {
+      name: 'recall_conversation',
+
+      description:
+        'Recall information exclusively from the authenticated customer current session conversation history.',
+
+      strict: true,
+
+      parameters: {
+        type: 'object',
+
+        properties: {
+          operation: {
+            type: 'string',
+
+            enum: [
+              'last_user_message',
+              'recall_information',
+              'summarize_conversation',
+            ],
+          },
+        },
+
+        required: ['operation'],
+
+        additionalProperties: false,
+      },
+    },
+  },
   {
     type: 'function' as const,
 

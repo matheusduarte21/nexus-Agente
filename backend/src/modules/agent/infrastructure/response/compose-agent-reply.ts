@@ -1,4 +1,8 @@
-import type { AgentReply, AgentResult, ConversationMessage } from '../../application/agent-query';
+import type {
+  AgentReply,
+  AgentResult,
+  ConversationMessage,
+} from '../../application/agent-query';
 
 import type { AgentModel } from '../../application/ports/agent-model.port';
 
@@ -12,6 +16,10 @@ import {
 } from '../const/compose-const.reply';
 import { NO_ACTION_REPLIES } from '../const/no-action.reply';
 import { conversationAnswerSchema } from '../llm/conversation-answer.schema';
+import {
+  getPreviousUserMessage,
+  limitConversationHistory,
+} from '../../application/conversation-context';
 
 const orderStatuses = new Map([
   ['delayed', 'atrasado'],
@@ -57,7 +65,6 @@ export async function composeAgentReply(
         answer: NO_ACTION_REPLIES[result.reason],
         sources: [],
       };
-    
 
     case 'cancellation':
       return cancellationReply(result.cancellation);
@@ -131,45 +138,70 @@ export async function composeAgentReply(
     }
 
     case 'conversation': {
-  if (history.length === 0) {
-    return {
-      status: 'no_evidence',
-      answer: 'Ainda não existem mensagens anteriores nesta conversa.',
-      sources: [],
-    };
-  }
+      const limitedHistory = limitConversationHistory(history, message);
 
-  try {
-    const draft = await model.generateConversationAnswer(
-      message,
-      history,
-      signal,
-    );
+      if (result.operation === 'last_user_message') {
+        const previousQuestion = getPreviousUserMessage(
+          limitedHistory,
+          message,
+        );
 
-    const parsed = conversationAnswerSchema.safeParse(draft);
+        if (!previousQuestion) {
+          return {
+            status: 'no_evidence',
+            answer:
+              'Ainda não existe uma mensagem anterior do usuário nesta conversa.',
+            sources: [],
+          };
+        }
 
-    if (!parsed.success) {
-      return UNAVAILABLE_REPLY;
+        return {
+          status: 'answered',
+          answer: previousQuestion.content,
+          sources: [],
+        };
+      }
+
+      if (limitedHistory.length === 0) {
+        return {
+          status: 'no_evidence',
+          answer: 'Ainda não existem mensagens anteriores nesta conversa.',
+          sources: [],
+        };
+      }
+
+      try {
+        const draft = await model.generateConversationAnswer(
+          message,
+          limitedHistory,
+          result.operation,
+          signal,
+        );
+
+        const parsed = conversationAnswerSchema.safeParse(draft);
+
+        if (!parsed.success) {
+          return UNAVAILABLE_REPLY;
+        }
+
+        if (parsed.data.status === 'insufficient_context') {
+          return {
+            status: 'no_evidence',
+            answer:
+              'Não encontrei informações suficientes no histórico desta conversa.',
+            sources: [],
+          };
+        }
+
+        return {
+          status: 'answered',
+          answer: parsed.data.answer.trim(),
+          sources: [],
+        };
+      } catch {
+        return UNAVAILABLE_REPLY;
+      }
     }
-
-    if (parsed.data.status === 'insufficient_context') {
-      return {
-        status: 'no_evidence',
-        answer:
-          'Não encontrei informações suficientes no histórico desta conversa.',
-        sources: [],
-      };
-    }
-
-    return {
-      status: 'answered',
-      answer: parsed.data.answer.trim(),
-      sources: [],
-    };
-  } catch {
-    return UNAVAILABLE_REPLY;
-  }
-}
 
     case 'not_found':
       return staticReply('not_found');

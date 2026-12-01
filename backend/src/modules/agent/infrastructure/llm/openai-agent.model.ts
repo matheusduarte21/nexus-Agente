@@ -13,6 +13,10 @@ import {
 } from '../../application/ports/agent-model.port';
 import { knowledgeAnswerSchema } from './knowledge-answer.schema';
 import { ConversationMessage } from '../../application/agent-query';
+import type { ConversationOperation } from '../../application/agent-query';
+import { CONVERSATION_PROMPT } from '../prompts/conversation.prompt';
+import { conversationAnswerSchema } from './conversation-answer.schema';
+import { limitConversationHistory } from '../../application/conversation-context';
 
 export class OpenAIAgentModel implements AgentModel {
   private readonly model: ChatOpenAI;
@@ -42,8 +46,9 @@ export class OpenAIAgentModel implements AgentModel {
     signal?: AbortSignal,
     lastOrderId?: string,
   ): Promise<ToolSelection> {
+    const limitedHistory = limitConversationHistory(history, message);
 
-    const conversationMessages = history.map((item) =>
+    const conversationMessages = limitedHistory.map((item) =>
       item.role === 'user'
         ? new HumanMessage(item.content)
         : new AIMessage(item.content),
@@ -165,41 +170,52 @@ export class OpenAIAgentModel implements AgentModel {
   public generateConversationAnswer(
     message: string,
     history: readonly ConversationMessage[],
+    operation: ConversationOperation,
+    signal?: AbortSignal,
   ): Promise<unknown> {
-    const normalized = message
-      .normalize('NFKD')
-      .replace(/\p{M}/gu, '')
-      .toLowerCase();
+    const limitedHistory = limitConversationHistory(history, message);
 
-    const asksLastQuestion =
-      /\b(ultima pergunta|pergunta anterior|o que eu perguntei|qual foi minha ultima|what did i ask|last question)\b/.test(
-        normalized,
-      );
+    const structuredModel = this.model.withStructuredOutput(
+      conversationAnswerSchema,
+      {
+        name: 'conversation_answer',
+        method: 'jsonSchema',
+        strict: true,
+        includeRaw: true,
+      },
+    );
 
-    if (asksLastQuestion) {
-      const previousQuestion = [...history]
-        .reverse()
-        .find((item) => item.role === 'user');
+    const payload = {
+      operation,
+      question: message,
+      history: limitedHistory.map((item) => ({
+        role: item.role,
+        content: item.content,
+      })),
+    };
 
-      if (!previousQuestion) {
-        return Promise.resolve({
-          status: 'insufficient_context',
-          answer: 'Ainda não existem perguntas anteriores nesta conversa.',
-        });
-      }
+    return observeGeneration(
+      'llm.conversation',
+      this.modelName,
+      async (recordUsage) => {
+        const result = await structuredModel.invoke(
+          [
+            new SystemMessage(CONVERSATION_PROMPT),
+            new HumanMessage(JSON.stringify(payload)),
+          ],
+          {
+            signal: this.createSignal(signal),
+          },
+        );
 
-      return Promise.resolve({
-        status: 'answered',
+        const usage = AIMessage.isInstance(result.raw)
+          ? result.raw.usage_metadata
+          : undefined;
 
-        answer: `Sua última pergunta foi: "${previousQuestion.content}"`,
-      });
-    }
-
-    return Promise.resolve({
-      status: 'insufficient_context',
-
-      answer: 'Não encontrei informações suficientes no histórico desta conversa.',
-    });
+        recordUsage(usage?.input_tokens, usage?.output_tokens);
+        return result.parsed;
+      },
+    );
   }
 
   private createSignal(signal?: AbortSignal): AbortSignal {
