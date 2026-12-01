@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 
 import type { CustomerIdentity } from '../../auth';
 
@@ -10,6 +10,7 @@ import type {
   ChatMemory,
   SessionMemory,
 } from '../application/ports/chat-memory.port';
+import { HISTORY_LIMIT } from './const/history-limit-const';
 
 export class PostgresChatMemory implements ChatMemory {
   constructor(private readonly database: DatabaseService) {}
@@ -44,7 +45,26 @@ export class PostgresChatMemory implements ChatMemory {
         throw new Error('Session unavailable');
       }
 
-      return session;
+      const history = await tx
+        .select({
+          role: chatMessages.role,
+          content: chatMessages.content,
+        })
+        .from(chatMessages)
+        .where(
+          and(
+            eq(chatMessages.customerId, customer.customerId),
+            eq(chatMessages.sessionId, sessionId),
+          ),
+        )
+        .orderBy(desc(chatMessages.sequence))
+        .limit(HISTORY_LIMIT);
+
+      return {
+        lastOrderId: session.lastOrderId,
+
+        history: history.reverse(),
+      };
     });
   }
 

@@ -9,7 +9,11 @@ import type { LangfuseSpan } from '@langfuse/tracing';
 type Stage =
   'memory' | 'model' | 'tool' | 'answer' | 'confirmation' | 'persistence';
 
-type GenerationName = 'llm.select' | 'llm.answer' | 'embedding';
+type GenerationName =
+  | 'llm.select'
+  | 'llm.answer'
+  | 'llm.conversation'
+  | 'embedding';
 
 export type ProgressEvent = `${Stage}.${'started' | 'completed'}`;
 
@@ -78,10 +82,10 @@ export async function withChatTelemetry<T>(
 
   const root = tracingEnabled
     ? safely(() =>
-        startObservation('nexus.chat', {
-          metadata: { correlationId },
-        }),
-      )
+      startObservation('nexus.chat', {
+        metadata: { correlationId },
+      }),
+    )
     : undefined;
 
   let outcome: 'completed' | 'failed' = 'failed';
@@ -225,12 +229,12 @@ export async function observeGeneration<T>(
 
         ...(usage
           ? {
-              usageDetails: {
-                input: usage.input,
-                output: usage.output,
-                total: usage.total,
-              },
-            }
+            usageDetails: {
+              input: usage.input,
+              output: usage.output,
+              total: usage.total,
+            },
+          }
           : {}),
       });
     });

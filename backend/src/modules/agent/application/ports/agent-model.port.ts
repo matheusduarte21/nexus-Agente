@@ -1,5 +1,9 @@
 import type { KnowledgeEvidence } from '../../../knowledge';
 
+import type {
+  ConversationMessage,
+} from '../agent-query';
+
 export const AGENT_MODEL = Symbol('AGENT_MODEL');
 
 export type ToolSelection =
@@ -15,6 +19,7 @@ export type ToolSelection =
 export interface AgentModel {
   selectTool(
     message: string,
+    history: readonly ConversationMessage[],
     signal?: AbortSignal,
     lastOrderId?: string,
   ): Promise<ToolSelection>;
@@ -22,6 +27,13 @@ export interface AgentModel {
   generateKnowledgeAnswer(
     message: string,
     evidence: readonly KnowledgeEvidence[],
+    history: readonly ConversationMessage[],
+    signal?: AbortSignal,
+  ): Promise<unknown>;
+
+  generateConversationAnswer(
+    message: string,
+    history: readonly ConversationMessage[],
     signal?: AbortSignal,
   ): Promise<unknown>;
 }

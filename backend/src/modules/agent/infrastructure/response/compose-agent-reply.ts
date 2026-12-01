@@ -1,4 +1,4 @@
-import type { AgentReply, AgentResult } from '../../application/agent-query';
+import type { AgentReply, AgentResult, ConversationMessage } from '../../application/agent-query';
 
 import type { AgentModel } from '../../application/ports/agent-model.port';
 
@@ -11,6 +11,7 @@ import {
   UNAVAILABLE_REPLY,
 } from '../const/compose-const.reply';
 import { NO_ACTION_REPLIES } from '../const/no-action.reply';
+import { conversationAnswerSchema } from '../llm/conversation-answer.schema';
 
 const orderStatuses = new Map([
   ['delayed', 'atrasado'],
@@ -25,6 +26,7 @@ export async function composeAgentReply(
   message: string,
   result: AgentResult,
   signal?: AbortSignal,
+  history: readonly ConversationMessage[] = [],
 ): Promise<AgentReply> {
   switch (result.kind) {
     case 'order': {
@@ -55,6 +57,7 @@ export async function composeAgentReply(
         answer: NO_ACTION_REPLIES[result.reason],
         sources: [],
       };
+    
 
     case 'cancellation':
       return cancellationReply(result.cancellation);
@@ -78,6 +81,7 @@ export async function composeAgentReply(
         const draft = await model.generateKnowledgeAnswer(
           message,
           evidence,
+          history,
           signal,
         );
 
@@ -125,6 +129,47 @@ export async function composeAgentReply(
         return UNAVAILABLE_REPLY;
       }
     }
+
+    case 'conversation': {
+  if (history.length === 0) {
+    return {
+      status: 'no_evidence',
+      answer: 'Ainda não existem mensagens anteriores nesta conversa.',
+      sources: [],
+    };
+  }
+
+  try {
+    const draft = await model.generateConversationAnswer(
+      message,
+      history,
+      signal,
+    );
+
+    const parsed = conversationAnswerSchema.safeParse(draft);
+
+    if (!parsed.success) {
+      return UNAVAILABLE_REPLY;
+    }
+
+    if (parsed.data.status === 'insufficient_context') {
+      return {
+        status: 'no_evidence',
+        answer:
+          'Não encontrei informações suficientes no histórico desta conversa.',
+        sources: [],
+      };
+    }
+
+    return {
+      status: 'answered',
+      answer: parsed.data.answer.trim(),
+      sources: [],
+    };
+  } catch {
+    return UNAVAILABLE_REPLY;
+  }
+}
 
     case 'not_found':
       return staticReply('not_found');

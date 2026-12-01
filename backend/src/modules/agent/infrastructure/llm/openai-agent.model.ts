@@ -12,6 +12,7 @@ import {
   ToolSelection,
 } from '../../application/ports/agent-model.port';
 import { knowledgeAnswerSchema } from './knowledge-answer.schema';
+import { ConversationMessage } from '../../application/agent-query';
 
 export class OpenAIAgentModel implements AgentModel {
   private readonly model: ChatOpenAI;
@@ -37,9 +38,17 @@ export class OpenAIAgentModel implements AgentModel {
 
   public async selectTool(
     message: string,
+    history: readonly ConversationMessage[],
     signal?: AbortSignal,
     lastOrderId?: string,
   ): Promise<ToolSelection> {
+
+    const conversationMessages = history.map((item) =>
+      item.role === 'user'
+        ? new HumanMessage(item.content)
+        : new AIMessage(item.content),
+    );
+
     const modelWithTools = this.model.bindTools(TOOL_DEFINITIONS, {
       parallel_tool_calls: false,
       tool_choice: 'auto',
@@ -53,6 +62,8 @@ export class OpenAIAgentModel implements AgentModel {
         const result = await modelWithTools.invoke(
           [
             new SystemMessage(SYSTEM_PROMPT),
+
+            ...conversationMessages,
 
             new HumanMessage(
               JSON.stringify({
@@ -97,9 +108,11 @@ export class OpenAIAgentModel implements AgentModel {
       args: call.args,
     };
   }
+
   public async generateKnowledgeAnswer(
     message: string,
     evidence: readonly KnowledgeEvidence[],
+    _history: readonly ConversationMessage[],
     signal?: AbortSignal,
   ): Promise<unknown> {
     const structuredModel = this.model.withStructuredOutput(
@@ -147,6 +160,46 @@ export class OpenAIAgentModel implements AgentModel {
         return result.parsed;
       },
     );
+  }
+
+  public generateConversationAnswer(
+    message: string,
+    history: readonly ConversationMessage[],
+  ): Promise<unknown> {
+    const normalized = message
+      .normalize('NFKD')
+      .replace(/\p{M}/gu, '')
+      .toLowerCase();
+
+    const asksLastQuestion =
+      /\b(ultima pergunta|pergunta anterior|o que eu perguntei|qual foi minha ultima|what did i ask|last question)\b/.test(
+        normalized,
+      );
+
+    if (asksLastQuestion) {
+      const previousQuestion = [...history]
+        .reverse()
+        .find((item) => item.role === 'user');
+
+      if (!previousQuestion) {
+        return Promise.resolve({
+          status: 'insufficient_context',
+          answer: 'Ainda não existem perguntas anteriores nesta conversa.',
+        });
+      }
+
+      return Promise.resolve({
+        status: 'answered',
+
+        answer: `Sua última pergunta foi: "${previousQuestion.content}"`,
+      });
+    }
+
+    return Promise.resolve({
+      status: 'insufficient_context',
+
+      answer: 'Não encontrei informações suficientes no histórico desta conversa.',
+    });
   }
 
   private createSignal(signal?: AbortSignal): AbortSignal {

@@ -1,4 +1,5 @@
 import { KnowledgeEvidence } from '../../../knowledge';
+import { ConversationMessage } from '../../application/agent-query';
 import {
   AgentModel,
   ToolSelection,
@@ -7,6 +8,7 @@ import {
 export class MockAgentModel implements AgentModel {
   public selectTool(
     message: string,
+    _history: readonly ConversationMessage[],
     _signal?: AbortSignal,
     lastOrderId?: string,
   ): Promise<ToolSelection> {
@@ -93,6 +95,42 @@ export class MockAgentModel implements AgentModel {
       answer: `Trecho recuperado da base de conhecimento:\n\n${first.content}`,
 
       citationIds: [first.citation.chunkId],
+    });
+  }
+
+  public generateConversationAnswer(
+    message: string,
+    history: readonly ConversationMessage[],
+    _signal?: AbortSignal,
+  ): Promise<unknown> {
+    const normalized = message
+      .normalize('NFKD')
+      .replace(/\p{M}/gu, '')
+      .toLowerCase()
+      .trim();
+
+    const asksLastQuestion =
+      /\b(ultima pergunta|pergunta anterior|o que eu perguntei|last question|what did i ask)\b/.test(
+        normalized,
+      );
+
+    if (asksLastQuestion) {
+      const previousQuestion = [...history]
+        .reverse()
+        .find((item) => item.role === 'user');
+
+      if (previousQuestion) {
+        return Promise.resolve({
+          status: 'answered',
+          answer: `Sua última mensagem foi: "${previousQuestion.content}"`,
+        });
+      }
+    }
+
+    return Promise.resolve({
+      status: 'insufficient_context',
+      answer:
+        'Não encontrei informações suficientes no histórico desta conversa.',
     });
   }
 }

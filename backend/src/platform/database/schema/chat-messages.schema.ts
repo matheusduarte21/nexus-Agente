@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 
 import {
+  bigserial,
   check,
   foreignKey,
   index,
@@ -37,6 +38,10 @@ export const chatMessages = pgTable(
     })
       .defaultNow()
       .notNull(),
+
+    sequence: bigserial('sequence', {
+      mode: 'number',
+    }).notNull(),
   },
   (table) => [
     foreignKey({

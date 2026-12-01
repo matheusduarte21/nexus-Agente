@@ -17,7 +17,7 @@ export class ChatService {
     private readonly memory: ChatMemory,
     private readonly agent: AgentQuery,
     private readonly cancellation: CancellationWorkflow,
-  ) {}
+  ) { }
 
   public async execute(
     customer: CustomerIdentity,
@@ -73,6 +73,7 @@ export class ChatService {
           sessionId,
           correlationId,
           lastOrderId: session.lastOrderId,
+          history: session.history,
         });
 
         reply = execution.reply;

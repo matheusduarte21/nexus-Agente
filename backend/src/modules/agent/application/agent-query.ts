@@ -16,6 +16,7 @@ export interface AgentContext {
   readonly sessionId: string;
   readonly correlationId: string;
   readonly lastOrderId: string | null;
+  readonly history?: readonly ConversationMessage[];
 }
 
 export type AgentResult =
@@ -37,7 +38,10 @@ export type AgentResult =
   | {
       readonly kind: 'no_action';
       readonly reason: NoActionReason;
-    };
+    }
+  | {
+    readonly kind: 'conversation';
+  }
 
 export interface AgentReply {
   readonly status:
@@ -66,6 +70,10 @@ export interface AgentReply {
 export interface AgentRun {
   readonly result: AgentResult;
   readonly reply: AgentReply;
+}
+export interface ConversationMessage {
+  readonly role: 'user' | 'assistant';
+  readonly content: string;
 }
 export interface AgentQuery {
   execute(
